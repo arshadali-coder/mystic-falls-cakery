@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const request = require('supertest');
 
-const { createApp } = require('../src/createApp');
+const { createApp } = require('../src/app');
 const { loadCatalog, calculateAndValidateOrder, PricingError } = require('../src/catalog');
 const { getAllowedTransitions } = require('../src/orderStatus');
 const { computePaymentSignature, computeWebhookSignature } = require('../src/services/razorpay');
