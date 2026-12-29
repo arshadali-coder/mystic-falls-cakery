@@ -1,8 +1,7 @@
 const { loadConfig } = require('./config');
-const { createApp } = require('./app');
+const app = require('./app');
 
 const config = loadConfig();
-const app = createApp({ config });
 
 app.listen(config.port, config.host, () => {
   console.log(`Mystic Falls Cakery API listening on http://localhost:${config.port}`);

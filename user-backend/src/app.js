@@ -600,7 +600,8 @@ function createApp(overrides = {}) {
   return app;
 }
 
-module.exports = {
-  createApp,
-  generateOrderNumber,
-};
+const app = createApp();
+app.createApp = createApp;
+app.generateOrderNumber = generateOrderNumber;
+
+module.exports = app;
