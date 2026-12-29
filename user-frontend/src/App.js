@@ -5,11 +5,13 @@ import Header from './components/Header';
 import HeroAndCategories from './components/HeroAndCategories';
 import { BakeryPromises, HomeCollections, CelebrationCallout } from './components/HomeCollections';
 import ProductCard from './components/ProductCard';
-import ProductModal from './components/ProductModal';
+import ProductPage from './components/ProductPage';
+import { loginReturnPath, productPath, safeShopReturn, useShopLocation } from './lib/navigation';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import SearchResults from './components/SearchResults';
-import AccountModal from './components/AccountModal';
+import AccountPage from './components/AccountPage';
+import CakeAssistant, { AssistantLauncher } from './components/CakeAssistant';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 const CART_STORAGE_KEY = 'mfc_cart_v1';
@@ -48,22 +50,51 @@ function StorefrontApp() {
   const [searchPageOpen, setSearchPageOpen] = useState(false);
   const [sortBy, setSortBy] = useState('featured');
   const [showAllItems, setShowAllItems] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [closingOverlay, setClosingOverlay] = useState(null);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [location, navigate] = useShopLocation(checkoutBusy);
+  const [buyNowCart, setBuyNowCart] = useState(() => {
+    try { const saved = JSON.parse(sessionStorage.getItem('mfc_buy_now') || '[]'); return Array.isArray(saved) ? saved : []; } catch { return []; }
+  });
+  useEffect(() => { try { sessionStorage.setItem('mfc_buy_now', JSON.stringify(buyNowCart)); } catch {} }, [buyNowCart]);
+  const pathname = location.split('?')[0];
+  const productId = pathname.startsWith('/products/') ? pathname.slice('/products/'.length) : null;
+  const selectedItem = productId ? items.find((item) => encodeURIComponent(item.id) === productId) : null;
+  const cartOpen = pathname === '/cart' || pathname === '/checkout';
+  const accountRoute = pathname === '/login' || pathname === '/account';
+  const assistantRoute = pathname === '/assistant';
+  const returnTo = loginReturnPath(location.split('?')[1] || '');
+  const openLogin = (next = location) => navigate(`/login?next=${encodeURIComponent(safeShopReturn(next, '/cart'))}`);
+  const beginCheckout = (direct = false) => {
+    const next = `/checkout${direct ? '?buy=1' : ''}`;
+    if (auth.user) navigate(next); else openLogin(next);
+  };
+  const directPurchase = cartOpen && new URLSearchParams(location.split('?')[1] || '').get('buy') === '1';
+  const openItem = (item) => navigate(productPath(item));
+  const openCart = () => navigate('/cart');
+  const goHome = () => navigate('/');
+  const selectCategory = (slug) => { setActiveCategory(slug); navigate('/'); };
+  const handleBuyNow = (entry) => { setBuyNowCart([{ ...entry, key: buildCartKey(entry) }]); beginCheckout(true); };
   const [toast, setToast] = useState(null);
+  useEffect(() => {
+    document.title = `${selectedItem?.name || (assistantRoute ? 'Cake Assistant' : accountRoute ? (auth.user ? 'Your account' : 'Sign in') : cartOpen ? 'Your order' : 'Handcrafted Cakes & Desserts')} · Mystic Falls Cakery`;
+  }, [selectedItem?.name, cartOpen, accountRoute, assistantRoute, auth.user]);
+  useEffect(() => {
+    if (pathname === '/login' && auth.user && !auth.loading) {
+      try { sessionStorage.removeItem('mfc_login_return'); } catch {}
+      navigate(returnTo);
+    }
+  }, [pathname, auth.user, auth.loading, returnTo, navigate]);
 
   const handleSearchChange = (value) => {
     setSearchInput(value);
     setSearchQuery(value.trim());
-    if (value.trim()) setSearchPageOpen(true);
+    if (value.trim()) { setSearchPageOpen(true); navigate('/'); }
   };
 
   const handleSearchSubmit = (value) => {
     setSearchInput(value);
     setSearchQuery(value.trim());
-    if (value.trim()) setSearchPageOpen(true);
+    if (value.trim()) { setSearchPageOpen(true); navigate('/'); }
   };
 
   useEffect(() => {
@@ -73,7 +104,8 @@ function StorefrontApp() {
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const entries = saved ? JSON.parse(saved) : [];
+      return Array.isArray(entries) ? entries : [];
     } catch {
       return [];
     }
@@ -101,7 +133,7 @@ function StorefrontApp() {
       const idx = prev.findIndex((x) => x.key === key);
       if (idx !== -1) {
         const next = [...prev];
-        next[idx] = { ...next[idx], qty: next[idx].qty + entry.qty };
+        next[idx] = { ...next[idx], qty: Math.min(20, next[idx].qty + entry.qty) };
         return next;
       }
       return [...prev, { ...entry, key }];
@@ -109,60 +141,26 @@ function StorefrontApp() {
     showToast(`Added ${entry.name} to cart`);
   };
 
-  const handleQuickAdd = (item) => {
-    handleAddToCart({
-      itemId: item.id,
-      name: item.name,
-      image: item.image,
-      isVeg: item.isVeg,
-      unitPrice: item.basePrice,
-      basePrice: item.basePrice,
-      qty: 1,
-      selectedVariants: {},
-      variantSummary: '',
-      addons: [],
-      note: '',
-    });
-  };
-
   const handleUpdateQty = (key, newQty) => {
     if (newQty <= 0) {
       setCart((prev) => prev.filter((x) => x.key !== key));
       return;
     }
-    setCart((prev) => prev.map((x) => (x.key === key ? { ...x, qty: newQty } : x)));
-  };
-
-  const handleUpdateSimpleQty = (itemId, newQty) => {
-    const key = buildCartKey({ itemId, variantSummary: '', addons: [], note: '' });
-    handleUpdateQty(key, newQty);
+    setCart((prev) => prev.map((x) => (x.key === key ? { ...x, qty: Math.min(20, newQty) } : x)));
   };
 
   const handleRemove = (key) => {
     setCart((prev) => prev.filter((x) => x.key !== key));
   };
 
-  const closeOverlay = (overlay) => {
-    if (closingOverlay) return;
-    setClosingOverlay(overlay);
-    window.setTimeout(() => {
-      if (overlay === 'cart') setCartOpen(false);
-      if (overlay === 'product') setSelectedItem(null);
-      setClosingOverlay(null);
-    }, 210);
+  const checkoutCart = directPurchase ? buyNowCart : cart;
+  const updateCheckoutQty = (key, qty) => {
+    if (directPurchase) setBuyNowCart((prev) => qty <= 0 ? prev.filter((entry) => entry.key !== key) : prev.map((entry) => entry.key === key ? { ...entry, qty: Math.min(20, qty) } : entry));
+    else handleUpdateQty(key, qty);
   };
+  const removeCheckoutItem = (key) => directPurchase ? setBuyNowCart((prev) => prev.filter((entry) => entry.key !== key)) : handleRemove(key);
+  const clearCheckout = () => directPurchase ? setBuyNowCart([]) : setCart([]);
 
-  const handleClearCart = () => setCart([]);
-
-  const simpleQtyMap = useMemo(() => {
-    const map = {};
-    for (const c of cart) {
-      if (!c.variantSummary && (!c.addons || c.addons.length === 0) && !c.note) {
-        map[c.itemId] = (map[c.itemId] || 0) + c.qty;
-      }
-    }
-    return map;
-  }, [cart]);
 
   const cartCount = useMemo(() => cart.reduce((sum, x) => sum + x.qty, 0), [cart]);
   const cartSubtotal = useMemo(() => cart.reduce((sum, x) => sum + x.unitPrice * x.qty, 0), [cart]);
@@ -213,13 +211,13 @@ function StorefrontApp() {
   );
 
   return (
-    <div className="mfc-storefront bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+    <div className={`mfc-storefront ${productId || cartOpen || accountRoute || assistantRoute ? 'mfc-shopping-page' : ''} ${accountRoute ? 'mfc-account-route' : ''} bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col`}>
       <Header
         outlet={outlet}
         content={content}
         categories={categories}
         activeCategory={activeCategory}
-        onSelectCategory={setActiveCategory}
+        onSelectCategory={selectCategory}
         searchQuery={searchInput}
         onExitSearch={() => {
           setSearchPageOpen(false);
@@ -228,43 +226,63 @@ function StorefrontApp() {
         searchItems={items}
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
-        onSelectSearchItem={setSelectedItem}
+        onSelectSearchItem={openItem}
         cartCount={cartCount}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenAccount={() => setAccountOpen(true)}
+        onOpenCart={openCart}
+        onOpenAccount={() => auth.user ? navigate('/account') : openLogin(accountRoute ? '/account' : location)}
         currentUser={auth.user}
         totalUniqueItems={items.length}
       />
 
       {outlet.acceptingOrders === false && <div className="bakery-store-notice" role="status">The bakery is not accepting new orders right now. You’re welcome to browse the menu.</div>}
       <main className="bakery-main">
-        {searchPageOpen ? (
+        {assistantRoute ? <CakeAssistant onHome={goHome} /> : accountRoute ? (
+          pathname === '/login' && auth.user ? <section className="shop-not-found" role="status">Taking you back to your order…</section> :
+          <AccountPage user={auth.user} accessToken={auth.accessToken} isConfigured={auth.isConfigured}
+            authLoading={auth.loading} authError={auth.authError} onSignIn={auth.signInWithGoogle}
+            onSignOut={async () => { const { error } = await auth.signOut(); if (!error) navigate('/login'); }}
+            onHome={goHome} onContinue={() => { try { sessionStorage.removeItem('mfc_login_return'); } catch {} navigate(returnTo === '/account' ? '/' : returnTo); }}
+            returnTo={returnTo} cartCount={returnTo.endsWith('?buy=1') ? buyNowCart.reduce((sum, entry) => sum + entry.qty, 0) : cartCount}
+            image={items.find((item) => item.categorySlugs?.includes('regular-cakes'))?.image || items[0]?.image} />
+        ) : cartOpen ? (
+          <CartDrawer
+            key={directPurchase ? 'buy-now' : 'cart'}
+            pageMode
+            onBusyChange={setCheckoutBusy}
+            initialStep={pathname === '/checkout' ? 'checkout' : 'cart'}
+            onStepChange={(step) => step === 'cart' ? navigate(`/cart${directPurchase ? '?buy=1' : ''}`) : beginCheckout(directPurchase)}
+            onSignIn={() => openLogin(location)} onViewProduct={(itemId) => navigate(productPath({ id: itemId }))}
+            outlet={outlet} cart={checkoutCart} currentUser={auth.user} accessToken={auth.accessToken}
+            onClose={goHome} onUpdateQty={updateCheckoutQty} onRemove={removeCheckoutItem} onClearCart={clearCheckout}
+          />
+        ) : productId ? (
+          selectedItem ? <ProductPage key={selectedItem.id} item={selectedItem} modifierGroups={modifierGroups} outlet={outlet}
+            onBack={goHome} onAddToCart={(entry) => { handleAddToCart(entry); openCart(); }} onBuyNow={handleBuyNow} onOpenCart={openCart} />
+          : <section className="shop-not-found"><h1>Product not available</h1><p>This product may have been removed from the menu.</p><button className="shop-button shop-button-primary" onClick={goHome}>Browse the menu</button></section>
+        ) : searchPageOpen ? (
           <SearchResults
             query={searchInput}
             onQueryChange={handleSearchChange}
             onSearchSubmit={handleSearchSubmit}
             categories={categories}
             activeCategory={activeCategory}
-            onSelectCategory={setActiveCategory}
+            onSelectCategory={selectCategory}
             sortBy={sortBy}
             onSortChange={setSortBy}
             items={filteredItems}
             totalItems={items.length}
-            onOpenItem={setSelectedItem}
-            onQuickAdd={handleQuickAdd}
-            simpleQtyMap={simpleQtyMap}
-            onUpdateSimpleQty={handleUpdateSimpleQty}
+            onOpenItem={openItem}
           />
         ) : (
           <>
         <HeroAndCategories
           outlet={outlet}
           content={content}
-          onSelectCategory={setActiveCategory}
+          onSelectCategory={selectCategory}
         />
 
         <BakeryPromises outlet={outlet} />
-        {activeCategory === 'all' && !searchQuery.trim() && content.showCollections !== false && <HomeCollections categories={categories} content={content} onSelectCategory={setActiveCategory} />}
+        {activeCategory === 'all' && !searchQuery.trim() && content.showCollections !== false && <HomeCollections categories={categories} content={content} onSelectCategory={selectCategory} />}
 
         {/* Best seller collage (shown on default view) */}
         {activeCategory === 'all' && !searchQuery.trim() && content.showBestsellers !== false && bestSellerSpotlight.length > 0 && (
@@ -281,7 +299,7 @@ function StorefrontApp() {
                 <button
                   key={`bestseller_${item.id}`}
                   type="button"
-                  onClick={() => setSelectedItem(item)}
+                  onClick={() => openItem(item)}
                   aria-label={`View ${item.name}`}
                   className={`bakery-spotlight group ${index === 0 ? 'bakery-spotlight-main' : ''}`}
                 >
@@ -378,10 +396,7 @@ function StorefrontApp() {
                 <ProductCard
                   key={item.id}
                   item={item}
-                  onOpen={setSelectedItem}
-                  onQuickAdd={handleQuickAdd}
-                  simpleCartQty={simpleQtyMap[item.id] || 0}
-                  onUpdateSimpleQty={handleUpdateSimpleQty}
+                  onOpen={openItem}
                 />
               ))}
             </div>
@@ -409,19 +424,23 @@ function StorefrontApp() {
             </button>
           )}
         </section>
-        {content.showCallout !== false && <CelebrationCallout outlet={outlet} content={content} onSelectCategory={setActiveCategory} />}
+        {content.showCallout !== false && <CelebrationCallout outlet={outlet} content={content} onSelectCategory={selectCategory} />}
           </>
         )}
       </main>
 
       <Footer outlet={outlet} />
 
+      {!assistantRoute && <AssistantLauncher onOpen={() => navigate('/assistant')} disabled={checkoutBusy} raised={Boolean(selectedItem || (cartCount > 0 && !cartOpen && !accountRoute))} />}
+
+      {checkoutBusy && <div className="shop-processing" role="status"><div><span className="shop-processing-spinner" aria-hidden="true" /><strong>Completing your order…</strong><p>Please finish payment or close the payment window to return to checkout.</p></div></div>}
+
       {/* Mobile Floating Cart Bar */}
-      {cartCount > 0 && !cartOpen && !selectedItem && (
+      {cartCount > 0 && !cartOpen && !selectedItem && !accountRoute && !assistantRoute && (
         <div className="bakery-floating-cart fixed bottom-4 left-4 right-4 z-30 md:hidden anim-step-in">
           <button
             type="button"
-            onClick={() => setCartOpen(true)}
+            onClick={openCart}
             className="w-full px-5 py-3.5 rounded-full bg-light-inverse-surface text-light-inverse-on-surface shadow-xl flex items-center justify-between font-label text-label-lg"
           >
             <span className="flex items-center gap-2">
@@ -433,52 +452,6 @@ function StorefrontApp() {
             <span className="tabular-nums">₹{cartSubtotal} →</span>
           </button>
         </div>
-      )}
-
-      {/* Customization Modal */}
-      {selectedItem && (
-        <ProductModal
-          item={selectedItem}
-          modifierGroups={modifierGroups}
-          onClose={() => closeOverlay('product')}
-          isClosing={closingOverlay === 'product'}
-          onAddToCart={handleAddToCart}
-        />
-      )}
-
-      {/* Cart & Checkout Drawer */}
-      {cartOpen && (
-        <CartDrawer
-          outlet={outlet}
-          cart={cart}
-          currentUser={auth.user}
-          accessToken={auth.accessToken}
-          onClose={() => closeOverlay('cart')}
-          isClosing={closingOverlay === 'cart'}
-          onUpdateQty={handleUpdateQty}
-          onRemove={handleRemove}
-          onClearCart={handleClearCart}
-        />
-      )}
-
-      {/* Account / Google Sign-in & Orders Modal */}
-      {accountOpen && (
-        <AccountModal
-          user={auth.user}
-          accessToken={auth.accessToken}
-          isConfigured={auth.isConfigured}
-          authLoading={auth.loading}
-          authError={auth.authError}
-          onSignIn={auth.signInWithGoogle}
-          onSignOut={async () => {
-            const { error } = await auth.signOut();
-            if (!error) {
-              setAccountOpen(false);
-              showToast('Signed out');
-            }
-          }}
-          onClose={() => setAccountOpen(false)}
-        />
       )}
 
       {/* Toast Notification */}

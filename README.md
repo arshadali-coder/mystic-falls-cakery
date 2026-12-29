@@ -90,6 +90,7 @@ Copy each `.env.example` to `.env` (real `.env*` files are git-ignored):
 3. In **Supabase Dashboard → Authentication → Providers → Google**, enable Google and paste the Client ID and Client Secret.
 4. In **Supabase Dashboard → Authentication → URL Configuration**, add:
    - Storefront URL: `http://localhost:3000` (and your production storefront URL)
+   - Customer login callback: `http://localhost:3000/login` (and your production storefront `/login` URL). The application restores the cart or checkout destination after Google sign-in.
    - Admin Panel URL: `http://localhost:3001` (and your production admin URL)
 5. Add staff Google email addresses to `ADMIN_EMAILS` in `user-backend/.env`. (Emails ending in `@example.com` are ignored unless `ALLOW_EXAMPLE_ADMIN_EMAILS=true`.)
 

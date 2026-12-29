@@ -1,7 +1,7 @@
 import React from 'react';
 import { BakeryIcon } from './BakeryBrand';
 
-export default function ProductCard({ item, onOpen, onQuickAdd, simpleCartQty, onUpdateSimpleQty, compact = false }) {
+export default function ProductCard({ item, onOpen, compact = false }) {
   const hasRange = item.minPrice && item.maxPrice && item.minPrice !== item.maxPrice;
   const priceLabel = hasRange ? `₹${item.minPrice} – ₹${item.maxPrice}` : `₹${item.basePrice}`;
 
@@ -19,18 +19,10 @@ export default function ProductCard({ item, onOpen, onQuickAdd, simpleCartQty, o
         {!compact && <p className="bakery-product-description">{item.desc || `${item.primaryCategory} · A sweet addition to your day.`}</p>}
         <div className="bakery-product-bottom">
           <div className="bakery-product-price"><strong>{priceLabel}</strong>{item.hasVariants && <small>Choose your size &amp; flavour</small>}</div>
-          {!item.isCustomizable && simpleCartQty > 0 ? (
-            <div className="bakery-quantity">
-              <button type="button" onClick={() => onUpdateSimpleQty(item.id, simpleCartQty - 1)} aria-label={`Decrease quantity of ${item.name}`}>−</button>
-              <span key={simpleCartQty} className="anim-quantity">{simpleCartQty}</span>
-              <button type="button" onClick={() => onUpdateSimpleQty(item.id, simpleCartQty + 1)} aria-label={`Increase quantity of ${item.name}`}>+</button>
-            </div>
-          ) : (
-            <button type="button" onClick={() => (item.isCustomizable ? onOpen(item) : onQuickAdd(item))} className="bakery-product-add">
-              {item.isCustomizable ? <BakeryIcon name="cake" /> : <span aria-hidden="true">+</span>}
-              {item.isCustomizable ? 'Customize' : 'Add'}
-            </button>
-          )}
+          <button type="button" onClick={() => onOpen(item)} className="bakery-product-add" aria-label={`Choose ${item.name}`}>
+            <BakeryIcon name="cake" />
+            {item.isCustomizable ? 'Choose options' : 'View product'}
+          </button>
         </div>
       </div>
     </article>

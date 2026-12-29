@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { safeShopReturn } from '../lib/navigation';
 
 const AuthContext = createContext(null);
 
@@ -43,18 +44,19 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (returnTo = '/account') => {
     if (!supabase) {
       setAuthError(
-        'Google sign-in is not configured yet. Add REACT_APP_SUPABASE_URL and REACT_APP_SUPABASE_ANON_KEY to user-frontend/.env.'
+        'Google sign-in is currently unavailable. You can continue as a guest.'
       );
       return { error: new Error('Supabase not configured') };
     }
     setAuthError('');
+    try { sessionStorage.setItem('mfc_login_return', safeShopReturn(returnTo)); } catch {}
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin,
+        redirectTo: `${window.location.origin}/login`,
       },
     });
     if (error) {

@@ -36,6 +36,7 @@ export default function AccountModal({
   onSignIn,
   onSignOut,
   onClose,
+  pageMode = false,
 }) {
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
@@ -43,6 +44,7 @@ export default function AccountModal({
   const [busyAction, setBusyAction] = useState(false);
 
   useEffect(() => {
+    if (pageMode) return;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
@@ -52,7 +54,7 @@ export default function AccountModal({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [onClose]);
+  }, [onClose, pageMode]);
 
   useEffect(() => {
     if (!user || !accessToken) {
@@ -101,15 +103,15 @@ export default function AccountModal({
 
   return (
     <div
-      className="bakery-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs p-0 sm:p-4 anim-fade-in"
-      onClick={onClose}
+      className={pageMode ? 'customer-account-content' : 'bakery-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs p-0 sm:p-4 anim-fade-in'}
+      onClick={pageMode ? undefined : onClose}
     >
       <div
-        role="dialog"
-        aria-modal="true"
+        role={pageMode ? 'region' : 'dialog'}
+        aria-modal={pageMode ? undefined : true}
         aria-label="Account"
         onClick={(e) => e.stopPropagation()}
-        className="bakery-account-modal bakery-dialog w-full sm:max-w-[500px] max-h-[88vh] rounded-t-lg sm:rounded-lg bg-light-surface shadow-2xl flex flex-col overflow-hidden anim-slide-up"
+        className={pageMode ? 'customer-account-card' : 'bakery-account-modal bakery-dialog w-full sm:max-w-[500px] max-h-[88vh] rounded-t-lg sm:rounded-lg bg-light-surface shadow-2xl flex flex-col overflow-hidden anim-slide-up'}
       >
         {/* Header */}
         <div className="bakery-dialog-heading px-5 py-4 bg-light-surface-container border-b border-light-outline-variant/60 flex items-center justify-between">

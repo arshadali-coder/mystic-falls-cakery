@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createOrder, verifyPayment } from '../lib/api';
 import { loadRazorpayScript } from '../lib/razorpay';
+import './ShoppingPages.css';
+import { BakeryIcon } from './BakeryBrand';
 
 function buildOrderItemsPayload(cart) {
   return cart.map((entry) => ({
@@ -31,8 +33,17 @@ export default function CartDrawer({
   onRemove,
   onClearCart,
   isClosing = false,
+  pageMode = false,
+  initialStep = 'cart',
+  onStepChange,
+  onBusyChange,
+  onSignIn,
+  onViewProduct,
 }) {
-  const [step, setStep] = useState('cart'); // 'cart' | 'checkout' | 'success'
+  const [step, setStep] = useState(initialStep);
+  const submitLock = useRef(false);
+  useEffect(() => { setStep(initialStep); }, [initialStep]);
+  const changeStep = (next) => { setStep(next); onStepChange?.(next); };
   const [removingKeys, setRemovingKeys] = useState([]);
   const [customer, setCustomer] = useState({
     name: currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.name || '',
@@ -51,6 +62,8 @@ export default function CartDrawer({
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
+  useEffect(() => { onBusyChange?.(submitting); }, [submitting, onBusyChange]);
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -66,6 +79,7 @@ export default function CartDrawer({
   }, [currentUser]);
 
   useEffect(() => {
+    if (pageMode) return;
     const onKey = (e) => {
       if (e.key === 'Escape' && !submitting) onClose();
     };
@@ -75,18 +89,21 @@ export default function CartDrawer({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [onClose, submitting]);
+  }, [onClose, submitting, pageMode]);
 
   const subtotal = cart.reduce((sum, entry) => sum + entry.unitPrice * entry.qty, 0);
-  const meetsMin = subtotal >= outlet.minOrderAmount;
-  const remaining = Math.max(0, outlet.minOrderAmount - subtotal);
+  const meetsMin = subtotal >= (outlet.minOrderAmount || 0);
+  const orderingEnabled = cart.length > 0 && meetsMin && outlet.acceptingOrders !== false && (outlet.codEnabled !== false || outlet.onlinePayments !== false);
+  const remaining = Math.max(0, (outlet.minOrderAmount || 0) - subtotal);
   const deliveryThreshold = outlet.freeDeliveryThresholdInr ?? 499;
   const deliveryFee = subtotal === 0 ? 0 : subtotal >= deliveryThreshold ? 0 : (outlet.deliveryFeeInr ?? 39);
   const grandTotal = subtotal + deliveryFee;
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitLock.current || !orderingEnabled) return;
+    if ((customer.payment === 'online' && outlet.onlinePayments === false) || (customer.payment === 'cod' && outlet.codEnabled === false)) { setCheckoutError('Please select an available payment method.'); return; }
+    submitLock.current = true;
     setCheckoutError('');
     setSubmitting(true);
 
@@ -108,6 +125,7 @@ export default function CartDrawer({
         setConfirmedOrder(result.order);
         setStep('success');
         onClearCart();
+        submitLock.current = false;
         setSubmitting(false);
         return;
       }
@@ -135,10 +153,11 @@ export default function CartDrawer({
           orderNumber: result.order.orderNumber,
         },
         theme: {
-          color: '#FACC15',
+          color: '#760f29',
         },
         modal: {
           ondismiss: () => {
+            submitLock.current = false;
             setSubmitting(false);
             setCheckoutError(
               'Payment was cancelled before completion. Your cart is still intact — you can retry or switch to Cash on Delivery.'
@@ -165,6 +184,7 @@ export default function CartDrawer({
                 'Payment verification failed. Your cart has been kept intact. If money was deducted, please call the bakery with your order reference.'
             );
           } finally {
+            submitLock.current = false;
             setSubmitting(false);
           }
         },
@@ -173,6 +193,7 @@ export default function CartDrawer({
       const razorpayInstance = new window.Razorpay(options);
       razorpayInstance.on('payment.failed', (resp) => {
         const desc = resp?.error?.description || 'Payment failed at the payment gateway.';
+        submitLock.current = false;
         setSubmitting(false);
         setCheckoutError(
           `${desc} Your cart is still intact — please retry or choose Cash on Delivery.`
@@ -180,6 +201,7 @@ export default function CartDrawer({
       });
       razorpayInstance.open();
     } catch (err) {
+      submitLock.current = false;
       setSubmitting(false);
       setCheckoutError(
         err.message ||
@@ -193,30 +215,38 @@ export default function CartDrawer({
     setRemovingKeys((keys) => [...keys, key]);
     window.setTimeout(() => onRemove(key), 180);
   };
+  const PageHeading = pageMode ? 'h1' : 'h2';
 
   return (
     <div
-      className={`bakery-overlay fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
+      className={pageMode ? 'shop-checkout-page' : `bakery-overlay fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
       onClick={() => {
-        if (!submitting) onClose();
+        if (!pageMode && !submitting) onClose();
       }}
     >
+      {pageMode && <>
+        <button className="shop-back-link" onClick={onClose} disabled={submitting}>← Continue shopping</button>
+        <ol className="shop-steps" aria-label="Order progress">{['Your cart', 'Delivery & payment', 'Confirmation'].map((label, index) => {
+          const current = step === 'cart' ? 0 : step === 'checkout' ? 1 : 2;
+          return <li key={label} className={index <= current ? 'is-active' : ''} aria-current={index === current ? 'step' : undefined}><span>{index < current ? '✓' : `0${index + 1}`}</span>{label}</li>;
+        })}</ol>
+      </>}
       <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Shopping cart"
+        role={pageMode ? 'region' : 'dialog'}
+        aria-modal={pageMode ? undefined : true}
+        aria-label={pageMode ? 'Your order' : 'Shopping cart'}
         onClick={(e) => e.stopPropagation()}
-        className={`bakery-cart-drawer bakery-dialog w-full max-w-[440px] bg-light-surface h-full shadow-2xl flex flex-col ${isClosing ? 'anim-slide-right-out' : 'anim-slide-right'}`}
+        className={pageMode ? `shop-checkout-layout shop-step-${step} ${!cart.length ? 'shop-empty' : ''}` : `bakery-cart-drawer bakery-dialog w-full max-w-[440px] bg-light-surface h-full shadow-2xl flex flex-col ${isClosing ? 'anim-slide-right-out' : 'anim-slide-right'}`}
       >
         {/* Header */}
-        <div className="bakery-dialog-heading px-5 py-4 bg-light-surface-container border-b border-light-outline-variant/60 flex items-center justify-between">
+        <div className="shop-checkout-heading bakery-dialog-heading px-5 py-4 bg-light-surface-container border-b border-light-outline-variant/60 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             {step === 'checkout' && !submitting && (
               <button
                 type="button"
                 onClick={() => {
                   setCheckoutError('');
-                  setStep('cart');
+                  changeStep('cart');
                 }}
                 aria-label="Back to cart"
                 className="p-1.5 rounded-full hover:bg-light-surface-container-high"
@@ -224,13 +254,17 @@ export default function CartDrawer({
                 <span className="material-symbols-outlined text-[20px]">arrow_back</span>
               </button>
             )}
-            <h2 className="font-headline text-headline-sm text-light-on-surface">
+            <div>
+            {pageMode && <p className="bakery-eyebrow">{step === 'cart' ? 'YOUR PICKS, MADE WITH LOVE' : 'JUST A FEW SWEET DETAILS'}</p>}
+            <PageHeading className="font-headline text-headline-sm text-light-on-surface">
               {step === 'cart' && `Your Cart (${cart.reduce((a, b) => a + b.qty, 0)})`}
               {step === 'checkout' && 'Checkout Details'}
               {step === 'success' && 'Order Confirmed'}
-            </h2>
+            </PageHeading>
+            {pageMode && step === 'cart' && <p className="shop-cart-subtitle">A little happiness, ready for your doorstep.</p>}
+            </div>
           </div>
-          <button
+          {!pageMode && <button
             type="button"
             onClick={onClose}
             disabled={submitting}
@@ -238,12 +272,12 @@ export default function CartDrawer({
             className="p-2 rounded-full hover:bg-light-surface-container-high disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
+          </button>}
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5">
-          <div key={step} className="anim-step-in">
+        <div className="shop-checkout-body flex-1 overflow-y-auto p-5">
+          <div key={step} className={pageMode ? undefined : 'anim-step-in'}>
           {outlet.acceptingOrders === false && <p role="status" className="bakery-store-notice">Ordering is currently paused.</p>}
           {outlet.codEnabled === false && outlet.onlinePayments === false && <p role="status" className="bakery-store-notice">No payment methods are currently available.</p>}
           {step === 'success' && confirmedOrder ? (
@@ -259,7 +293,7 @@ export default function CartDrawer({
                 <strong className="font-mono text-light-on-surface">
                   {confirmedOrder.orderNumber}
                 </strong>{' '}
-                has been confirmed for delivery from {outlet.name}, Delta 1.
+                has been confirmed for delivery from {outlet.name}.
               </p>
               <div className="w-full rounded-md bg-light-surface-container-low p-4 text-left text-body-sm space-y-1.5 border border-light-outline-variant/50">
                 <p>
@@ -294,9 +328,9 @@ export default function CartDrawer({
               </button>
             </div>
           ) : cart.length === 0 ? (
-            <div className="py-16 flex flex-col items-center text-center gap-3">
+            <div className="shop-empty-cart py-16 flex flex-col items-center text-center gap-3">
               <div className="w-16 h-16 rounded-full bg-light-surface-container-high flex items-center justify-center text-light-on-surface-variant">
-                <span className="material-symbols-outlined text-[32px]">shopping_bag</span>
+                <BakeryIcon name="bag" />
               </div>
               <h3 className="font-headline text-headline-sm text-light-on-surface">
                 Your cart is empty
@@ -313,7 +347,9 @@ export default function CartDrawer({
               </button>
             </div>
           ) : step === 'cart' ? (
-            <div className="flex flex-col gap-4">
+            <div className="shop-cart-items flex flex-col gap-4">
+              {pageMode && onSignIn && !currentUser && <div className="shop-cart-signin"><span className="shop-cart-signin-icon"><BakeryIcon name="person" /></span><div><strong>A sweeter checkout starts here.</strong><p>Sign in to keep your order history in one place.</p></div><button onClick={onSignIn}>Sign in <span aria-hidden="true">→</span></button></div>}
+              {pageMode && currentUser && <p className="shop-cart-signed-in">Ordering as <strong>{currentUser.email}</strong></p>}
               {/* Minimum Order Progress */}
               {!meetsMin ? (
                 <div className="rounded-md bg-light-error-container/60 px-3.5 py-2.5 text-body-sm text-light-on-error-container flex items-center gap-2">
@@ -338,13 +374,14 @@ export default function CartDrawer({
                   </span>
                 </div>
               )}
+              {pageMode && subtotal < deliveryThreshold && <div className="shop-delivery-progress" role="progressbar" aria-label="Progress toward free delivery" aria-valuemin={0} aria-valuemax={deliveryThreshold} aria-valuenow={subtotal}><span style={{ width: `${Math.min(100, subtotal / deliveryThreshold * 100)}%` }} /></div>}
 
               {/* Cart Items */}
               <div className="flex flex-col gap-3">
                 {cart.map((entry) => (
                   <div
                     key={entry.key}
-                    className={`flex gap-3 p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-xs transition-all duration-200 ${removingKeys.includes(entry.key) ? 'opacity-0 -translate-x-3 scale-95' : 'opacity-100 translate-x-0 scale-100'}`}
+                    className={`shop-cart-item flex gap-3 p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-xs transition-all duration-200 ${removingKeys.includes(entry.key) ? 'opacity-0 -translate-x-3 scale-95' : 'opacity-100 translate-x-0 scale-100'}`}
                   >
                     <img
                       src={entry.image || undefined}
@@ -353,8 +390,8 @@ export default function CartDrawer({
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="font-title text-title-md text-light-on-surface leading-snug">
-                          {entry.name}
+                        <p className="shop-cart-item-name font-title text-title-md text-light-on-surface leading-snug">
+                          {pageMode && onViewProduct ? <button onClick={() => onViewProduct(entry.itemId)}>{entry.name}</button> : entry.name}
                         </p>
                         <button
                           type="button"
@@ -363,6 +400,7 @@ export default function CartDrawer({
                           className="text-light-on-surface-variant hover:text-light-error shrink-0"
                         >
                           <span className="material-symbols-outlined text-[18px]">delete</span>
+                          {pageMode && <span className="shop-remove-label">Remove</span>}
                         </button>
                       </div>
 
@@ -381,8 +419,9 @@ export default function CartDrawer({
                           “{entry.note}”
                         </p>
                       )}
+                      {pageMode && <p className="shop-cart-unit">{entry.isVeg && <span className="shop-cart-veg"><span className="veg-mark" />Vegetarian</span>}₹{entry.unitPrice} each</p>}
 
-                      <div className="flex items-center justify-between mt-2.5">
+                      <div className="shop-cart-item-bottom flex items-center justify-between mt-2.5">
                         <span className="font-headline text-title-md tabular-nums">
                           ₹{entry.unitPrice * entry.qty}
                         </span>
@@ -400,6 +439,7 @@ export default function CartDrawer({
                           </span>
                           <button
                             type="button"
+                            disabled={entry.qty >= 20}
                             onClick={() => onUpdateQty(entry.key, entry.qty + 1)}
                             aria-label="Increase quantity"
                             className="px-2.5 py-1 hover:bg-light-surface-container-high font-bold text-sm"
@@ -414,7 +454,8 @@ export default function CartDrawer({
               </div>
             </div>
           ) : (
-            <form id="checkout-form" onSubmit={handlePlaceOrder} className="flex flex-col gap-4">
+            <form id="checkout-form" onSubmit={handlePlaceOrder}><fieldset disabled={submitting} className="shop-checkout-fields flex flex-col gap-4">
+              {pageMode && <div className="shop-form-title"><span>01</span><div><h2>Delivery details</h2><p>Where should we deliver your sweet treats?</p></div></div>}
               {checkoutError && (
                 <div
                   role="alert"
@@ -446,6 +487,9 @@ export default function CartDrawer({
                 </label>
                 <input
                   id="checkout-name"
+                  autoComplete="name"
+                  minLength={2}
+                  maxLength={100}
                   required
                   type="text"
                   value={customer.name}
@@ -463,6 +507,8 @@ export default function CartDrawer({
                 </label>
                 <input
                   id="checkout-phone"
+                  autoComplete="tel"
+                  maxLength={20}
                   required
                   type="tel"
                   value={customer.phone}
@@ -480,6 +526,8 @@ export default function CartDrawer({
                 </label>
                 <input
                   id="checkout-email"
+                  autoComplete="email"
+                  maxLength={254}
                   type="email"
                   value={customer.email}
                   onChange={(e) => setCustomer((c) => ({ ...c, email: e.target.value }))}
@@ -496,6 +544,9 @@ export default function CartDrawer({
                 </label>
                 <textarea
                   id="checkout-address"
+                  autoComplete="street-address"
+                  minLength={10}
+                  maxLength={400}
                   required
                   rows={3}
                   value={customer.address}
@@ -505,6 +556,7 @@ export default function CartDrawer({
                 />
               </div>
               <div>
+                {pageMode && <div className="shop-form-title shop-payment-title"><span>02</span><div><h2>Choose how to pay</h2><p>Review your order before confirming.</p></div></div>}
                 <span className="block font-label text-label-md text-light-on-surface mb-2">
                   Payment Method
                 </span>
@@ -517,6 +569,7 @@ export default function CartDrawer({
                       key={pm.id}
                       type="button"
                       disabled={submitting}
+                      aria-pressed={customer.payment === pm.id}
                       onClick={() => setCustomer((c) => ({ ...c, payment: pm.id }))}
                       className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-md border font-label text-label-md transition-all ${
                         customer.payment === pm.id
@@ -531,16 +584,22 @@ export default function CartDrawer({
                 </div>
               </div>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                You’ll see your final total before confirming your order.
+                {outlet.onlinePayments === false ? 'Online payment is currently unavailable. Cash on Delivery is available when enabled by the bakery.' : 'Pay securely with UPI, cards or net banking through Razorpay. Your order is confirmed after payment verification.'}
               </p>
-            </form>
+            </fieldset></form>
           )}
           </div>
         </div>
 
         {/* Footer Totals & CTA */}
         {cart.length > 0 && step !== 'success' && (
-          <div className="p-5 bg-light-surface-container border-t border-light-outline-variant/60 space-y-3">
+          <div className="shop-order-summary p-5 bg-light-surface-container border-t border-light-outline-variant/60 space-y-3">
+            {pageMode && <><p className="bakery-eyebrow">A LITTLE BOX OF HAPPINESS</p><h2>Order summary</h2>
+              {step === 'checkout' && <div className="shop-summary-items">{cart.map((entry) => <div key={entry.key} className="shop-summary-item">
+                <img src={entry.image || undefined} alt="" /><div><strong>{entry.name}</strong><small>{entry.variantSummary || 'Standard'} · Qty {entry.qty}</small>{entry.addons?.length > 0 && <small>+ {entry.addons.map((addon) => addon.name).join(', ')}</small>}{entry.note && <small>“{entry.note}”</small>}<span>₹{entry.unitPrice * entry.qty}</span></div>
+              </div>)}<button className="shop-back-link" disabled={submitting} onClick={() => changeStep('cart')}>Edit items & quantities</button></div>}
+            </>}
+            {!meetsMin && <p role="status" className="shop-order-notice">Add ₹{remaining} more to reach the minimum order of ₹{outlet.minOrderAmount}.</p>}
             <div className="space-y-1.5 text-body-md">
               <div className="flex justify-between text-light-on-surface-variant">
                 <span>Item subtotal</span>
@@ -565,10 +624,10 @@ export default function CartDrawer({
             {step === 'cart' ? (
               <button
                 type="button"
-                disabled={!meetsMin || outlet.acceptingOrders === false || (outlet.codEnabled === false && outlet.onlinePayments === false)}
+                disabled={!orderingEnabled}
                 onClick={() => {
                   setCheckoutError('');
-                  setStep('checkout');
+                  changeStep('checkout');
                 }}
                 className={`w-full py-3 rounded-full font-label text-label-lg shadow-sm transition-all ${
                   meetsMin
@@ -582,7 +641,7 @@ export default function CartDrawer({
               <button
                 type="submit"
                 form="checkout-form"
-                disabled={submitting}
+                disabled={submitting || !orderingEnabled}
                 className="w-full py-3 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-lg shadow-sm hover:shadow-md transition-shadow disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submitting
@@ -594,6 +653,8 @@ export default function CartDrawer({
                     : `Place COD Order · ₹${grandTotal}`}
               </button>
             )}
+            {pageMode && <div className="shop-cart-assurance"><BakeryIcon name="bag" /><span>{step === 'cart' ? 'Review delivery and payment before placing your order.' : 'Your payment details are handled by the payment provider.'}</span></div>}
+            {pageMode && step === 'cart' && <button className="shop-summary-continue" onClick={onClose}>Keep exploring the menu →</button>}
           </div>
         )}
       </aside>

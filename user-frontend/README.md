@@ -4,6 +4,8 @@ Customer-facing React ordering app for Mystic Falls Cakery (Delta 1, Greater Noi
 
 See the root [README.md](../README.md) for full-stack architecture, Supabase migration, Google OAuth setup, Razorpay test/live configuration, and deployment instructions.
 
+Customer pages use `/products/:id`, `/cart`, `/login`, `/account`, and `/checkout`. Configure the frontend host to serve `index.html` for these SPA routes so direct links and refresh work. Product selection is completed on the full product page; Add to Cart opens the cart. Checkout offers Google sign-in or guest checkout. Buy Now keeps its selection separate from the saved cart.
+
 ## Local Setup
 
 1. Copy `.env.example` to `.env`:

@@ -15,9 +15,6 @@ export default function SearchResults({
   items,
   totalItems,
   onOpenItem,
-  onQuickAdd,
-  simpleQtyMap,
-  onUpdateSimpleQty,
 }) {
   const [showAllItems, setShowAllItems] = useState(false);
 
@@ -134,9 +131,6 @@ export default function SearchResults({
               key={item.id}
               item={item}
               onOpen={onOpenItem}
-              onQuickAdd={onQuickAdd}
-              simpleCartQty={simpleQtyMap[item.id] || 0}
-              onUpdateSimpleQty={onUpdateSimpleQty}
               compact
             />
           ))}

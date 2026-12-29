@@ -1,0 +1,102 @@
+.cake-assistant-launcher { position: fixed; right: 26px; bottom: 26px; z-index: 40; display: grid; place-items: center; width: 65px; height: 65px; padding: 12px; color: #fff0d4; background: linear-gradient(145deg, #942a45, #620e27); border: 1.5px solid #d9b66f; border-radius: 22px 22px 9px 22px; box-shadow: 0 7px 25px #5d0d2940, inset 0 1px 0 #ffffff20; transition: transform .2s, box-shadow .2s; }
+.cake-assistant-launcher:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 10px 30px #5d0d2955; }
+.cake-assistant-launcher > svg { width: 38px; height: 38px; }
+.cake-assistant-ai { position: absolute; right: -5px; top: -6px; display: grid; place-items: center; min-width: 24px; height: 23px; border: 2px solid #fff8f0; border-radius: 8px; background: #e2bd72; color: #5a1930; font: 700 10px 'Instrument Sans', sans-serif; }
+.cake-assistant-page { width: 100%; max-width: 1240px; margin: 0 auto 20px; }
+.cake-assistant-top { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.cake-assistant-preview { color: #8c6841; background: #f6ecd9; border: 1px solid #e8d3af; border-radius: 20px; padding: 6px 12px; font-size: 10px; }
+.cake-assistant-heading { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 40px 0 35px; }
+.cake-assistant-emblem { display: grid; place-items: center; flex: none; width: 80px; height: 80px; color: #8a2440; background: #f6e7d7; border: 1px solid #dfc29b; border-radius: 25px 25px 10px 25px; transform: rotate(-5deg); }
+.cake-assistant-emblem svg { width: 48px; height: 48px; }
+.cake-assistant-heading h1 { color: #651328; font: 700 clamp(28px, 3vw, 42px)/1.2 Georgia, serif; letter-spacing: -.8px; }
+.cake-assistant-heading h1 em { font-weight: 400; }
+.cake-assistant-heading p:last-child { color: #816b5c; font-size: 13px; line-height: 1.7; margin-top: 12px; }
+.cake-assistant-heading .bakery-eyebrow { font-size: 9px; letter-spacing: 2px; margin-bottom: 8px; }
+.cake-assistant-mobile-break { display: none; }
+.cake-assistant-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 22px; align-items: start; }
+.cake-assistant-preferences, .cake-assistant-workspace { background: #fffdfa; border: 1px solid #e7d3b8; border-radius: 18px; box-shadow: 0 6px 26px #66251604; }
+.cake-assistant-preferences { padding: 25px; }
+.cake-assistant-panel-title { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 27px; }
+.cake-assistant-panel-title > span { display: grid; place-items: center; flex: none; width: 29px; height: 29px; color: #8b5d30; background: #f5ead8; border-radius: 50%; font-size: 10px; }
+.cake-assistant-panel-title h2 { font: 700 22px Georgia, serif; color: #651328; }
+.cake-assistant-panel-title p { color: #816b5c; font-size: 11px; margin-top: 7px; line-height: 1.6; }
+.cake-assistant-preferences label { display: block; color: #684839; font-size: 11px; font-weight: 600; }
+.cake-assistant-preferences input { display: block; width: 100%; min-width: 0; border: 1px solid #e0cbae; border-radius: 8px; padding: 11px 10px; margin-top: 8px; color: #35251d; background: #fffdfa; font-size: 12px; font-weight: 400; }
+.cake-assistant-preferences input::placeholder, .cake-assistant-composer textarea::placeholder { color: #a28d7b; }
+.cake-assistant-preferences input:focus, .cake-assistant-composer:focus-within { outline: 2px solid #b99150; outline-offset: 2px; }
+.cake-assistant-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 21px; }
+.cake-assistant-field-row label { min-width: 0; }
+.cake-assistant-colours { margin: 24px 0 18px; border: 0; padding: 0; }
+.cake-assistant-colours legend { font-size: 11px; font-weight: 600; color: #684839; margin-bottom: 12px; }
+.cake-assistant-colours > div { display: flex; flex-wrap: wrap; gap: 14px; }
+.cake-assistant-colours button { width: 35px; height: 35px; border-radius: 50%; background: var(--swatch); border: 3px solid #fffdfa; outline: 1px solid #e1ceba; color: #fff; text-shadow: 0 1px 3px #1f0a14; }
+.cake-assistant-colours button[aria-pressed="true"] { outline: 2px solid #8a2440; }
+.cake-assistant-custom-colour { margin-top: 5px; }
+.cake-assistant-brief { margin-top: 25px; padding: 17px; border: 1px dashed #dfc6a0; background: #faf1e4; border-radius: 10px; }
+.cake-assistant-brief .bakery-eyebrow { font-size: 8px; letter-spacing: 1.6px; margin-bottom: 8px; }
+.cake-assistant-brief p:last-child { font-size: 12px; line-height: 1.8; color: #816b5c; overflow-wrap: anywhere; }
+.cake-assistant-draft-note { font-size: 10px; line-height: 1.6; color: #9c8673; text-align: center; margin-top: 15px; }
+.cake-assistant-workspace { min-width: 0; overflow: hidden; }
+.cake-assistant-chat-header { display: flex; gap: 12px; align-items: center; padding: 19px 25px; border-bottom: 1px solid #eddfcd; background: #fffaf3; }
+.cake-assistant-chat-avatar { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 11px; background: #7a1933; color: #f4dba6; }
+.cake-assistant-chat-avatar svg { width: 26px; height: 26px; }
+.cake-assistant-chat-header h2 { font-size: 13px; color: #651328; font-weight: 600; }
+.cake-assistant-chat-header p { font-size: 10px; color: #9c8673; margin-top: 4px; }
+.cake-assistant-chat-header > button { margin-left: auto; color: #816b5c; font-size: 10px; padding: 7px 10px; border: 1px solid #e7d3b8; border-radius: 7px; }
+.cake-assistant-chat-header > button:hover { background: #f6e7d7; }
+.cake-assistant-conversation { min-height: 280px; max-height: 480px; overflow-y: auto; overscroll-behavior: contain; padding: 26px; }
+.cake-assistant-welcome { max-width: 390px; padding: 5px 10px 20px; text-align: center; margin: auto; }
+.cake-assistant-welcome > span:first-child { display: inline-block; font-size: 30px; color: #b99150; margin-bottom: 12px; }
+.cake-assistant-welcome h3 { font: 700 27px/1.2 Georgia, serif; color: #651328; }
+.cake-assistant-welcome > p { font-size: 12px; color: #816b5c; line-height: 1.8; margin-top: 13px; }
+.cake-assistant-demo-note { display: block; font-size: 10px; line-height: 1.7; color: #a28d7b; margin-top: 14px; }
+.cake-assistant-exchange { margin-top: 20px; }
+.cake-assistant-user-message { max-width: 90%; margin-left: auto; padding: 16px 18px; border-radius: 15px 15px 4px 15px; color: #fff4e7; background: #7a1933; }
+.cake-assistant-user-message > strong { font-size: 10px; color: #e7c5a7; }
+.cake-assistant-user-message > p { font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }
+.cake-assistant-user-message > small { display: block; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; border-top: 1px solid #e7c5a738; padding-top: 10px; margin-top: 12px; color: #e7c5a7; }
+.cake-assistant-demo-message { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0; padding-right: 24px; }
+.cake-assistant-demo-message > svg { flex: none; width: 26px; height: 26px; color: #8a2440; }
+.cake-assistant-demo-message strong { font-size: 11px; color: #684839; }
+.cake-assistant-demo-message p { font-size: 11px; line-height: 1.8; color: #816b5c; margin-top: 5px; }
+.cake-assistant-composer-area { padding: 0 23px 16px; }
+.cake-assistant-ideas { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 18px; }
+.cake-assistant-ideas > button { display: flex; gap: 10px; align-items: center; color: #816b5c; background: #fffdfa; border: 1px solid #e7d3b8; border-radius: 8px; padding: 8px 10px; text-align: left; font-size: 10px; line-height: 1.5; }
+.cake-assistant-ideas > button:hover { border-color: #b99150; background: #fff8f0; }
+.cake-assistant-ideas > button span { color: #a87744; }
+.cake-assistant-composer { border: 1px solid #d9bea0; border-radius: 12px; background: #fffdfa; overflow: hidden; }
+.cake-assistant-composer textarea { display: block; resize: vertical; min-height: 78px; max-height: 200px; width: 100%; border: 0; outline: 0; box-shadow: none; background: transparent; padding: 15px 16px 5px; font-size: 13px; color: #35251d; line-height: 1.7; }
+.cake-assistant-composer textarea:focus { outline: 0; box-shadow: none; }
+.cake-assistant-composer > div { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px 10px 16px; }
+.cake-assistant-composer > div > span { font-size: 9px; color: #a28d7b; }
+.cake-assistant-composer button { width: 34px; height: 34px; border-radius: 10px; background: #7a1933; color: #fff3df; font-size: 22px; line-height: 1; }
+.cake-assistant-composer button:disabled { opacity: .35; }
+.cake-assistant-composer-note { text-align: center; color: #9c8673; font-size: 10px; line-height: 1.7; margin-top: 13px; }
+.cake-assistant-composer-note button { color: #7a1933; }
+@media (max-width: 900px) {
+  .cake-assistant-layout { grid-template-columns: 290px minmax(0, 1fr); gap: 16px; }
+  .cake-assistant-preferences { padding: 20px; }
+  .cake-assistant-colours > div { gap: 12px; }
+}
+@media (max-width: 700px) {
+  .cake-assistant-launcher { width: 55px; height: 55px; padding: 10px; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); border-radius: 18px 18px 7px 18px; }
+  .cake-assistant-launcher > svg { width: 33px; height: 33px; }
+  .cake-assistant-launcher-raised { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .cake-assistant-ai { min-width: 21px; height: 21px; font-size: 9px; }
+  .cake-assistant-layout { grid-template-columns: minmax(0, 1fr); }
+  .cake-assistant-heading { align-items: flex-start; margin: 28px 0; gap: 14px; }
+  .cake-assistant-emblem { width: 52px; height: 52px; border-radius: 16px 16px 7px 16px; }
+  .cake-assistant-emblem svg { width: 33px; height: 33px; }
+  .cake-assistant-heading h1 { font-size: 28px; }
+  .cake-assistant-heading p:last-child { font-size: 12px; }
+  .cake-assistant-heading .bakery-eyebrow { font-size: 8px; letter-spacing: 1px; }
+  .cake-assistant-mobile-break { display: initial; }
+  .cake-assistant-preferences { padding: 22px; }
+  .cake-assistant-preferences input, .cake-assistant-composer textarea { font-size: 16px; }
+  .cake-assistant-chat-header { padding: 17px; }
+  .cake-assistant-conversation { padding: 20px 17px; max-height: 440px; }
+  .cake-assistant-composer-area { padding: 0 16px 16px; }
+  .cake-assistant-welcome h3 { font-size: 26px; }
+  .cake-assistant-chat-header > button { padding: 7px; }
+}
+@media (prefers-reduced-motion: reduce) { .cake-assistant-launcher { transition: none; } }

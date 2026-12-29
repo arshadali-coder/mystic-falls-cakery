@@ -12,6 +12,9 @@ jest.mock('./lib/razorpay');
 beforeEach(() => {
   jest.clearAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
+  window.history.replaceState({}, '', '/');
+  window.scrollTo = jest.fn();
   window.HTMLElement.prototype.scrollIntoView = jest.fn();
   window.matchMedia =
     window.matchMedia ||
@@ -46,13 +49,15 @@ test('shows live search results and suggestions immediately while typing', () =>
   expect(screen.getByText(/^\d+ results?$/)).toBeInTheDocument();
 });
 
-test('opens account modal with Google sign-in UI instead of coming-soon toast', () => {
+test('opens the full login page with Google sign-in and a guest option', () => {
   render(<App />);
 
   fireEvent.click(screen.getAllByRole('button', { name: /^Account/i })[0]);
-  const dialog = screen.getByRole('dialog', { name: 'Account' });
-  expect(within(dialog).getByRole('heading', { name: /sign in with google/i })).toBeInTheDocument();
-  expect(within(dialog).getByRole('button', { name: /continue with google/i })).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/login');
+  expect(screen.getByRole('heading', { name: /welcome to the sweet side/i })).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /continue as guest/i })).toBeInTheDocument();
   expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
 });
 
