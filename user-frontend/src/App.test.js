@@ -28,8 +28,7 @@ beforeEach(() => {
 test('shows live search results and suggestions immediately while typing', () => {
   render(<App />);
 
-  expect(screen.queryByRole('searchbox', { name: 'Search menu' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getAllByRole('button', { name: 'Search', exact: true })[0]);
+  expect(screen.getByRole('searchbox', { name: 'Search menu' })).toBeInTheDocument();
 
   fireEvent.change(screen.getAllByRole('searchbox', { name: 'Search menu' })[0], {
     target: { value: 'brownie' },

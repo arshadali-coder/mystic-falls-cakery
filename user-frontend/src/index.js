@@ -2,12 +2,18 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
+import './Storefront.css';
 import reportWebVitals from './reportWebVitals';
+
+const AdminApp = React.lazy(() => import('./admin/AdminApp'));
+const isAdminRoute = /^\/admin(?:\/|$)/.test(window.location.pathname);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <App />
+    <React.Suspense fallback={<div style={{ padding: 40, fontFamily: "sans-serif" }}>Loading workspace…</div>}>
+      {isAdminRoute ? <AdminApp /> : <App />}
+    </React.Suspense>
   </React.StrictMode>
 );
 

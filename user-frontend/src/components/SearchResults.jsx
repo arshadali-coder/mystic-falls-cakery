@@ -33,7 +33,7 @@ export default function SearchResults({
   };
 
   return (
-    <section id="menu-catalog" aria-labelledby="search-results-heading" className="scroll-mt-36 flex flex-col gap-6 sm:gap-8">
+    <section id="menu-catalog" aria-labelledby="search-results-heading" className="bakery-search-results scroll-mt-36 flex flex-col gap-6 sm:gap-8">
       <h1
         id="search-results-heading"
         className="text-center font-headline text-headline-lg sm:text-display-sm text-light-on-surface"
@@ -44,7 +44,7 @@ export default function SearchResults({
       <form
         role="search"
         onSubmit={handleSubmit}
-        className="flex items-center border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 sm:px-6 sm:py-3"
+        className="bakery-search-form flex items-center border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 sm:px-6 sm:py-3"
       >
         <label className="min-w-0 flex-1">
           <span className="block font-label text-label-sm text-light-on-surface-variant">Search</span>
@@ -76,7 +76,7 @@ export default function SearchResults({
         </button>
       </form>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div className="bakery-search-filters flex flex-wrap items-center justify-between gap-3 pt-2">
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex items-center gap-2 font-label text-label-lg text-light-on-surface">
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -128,7 +128,7 @@ export default function SearchResults({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-gutter-md lg:grid-cols-3 xl:grid-cols-4 items-stretch">
+        <div className="bakery-product-grid bakery-search-grid">
           {visibleItems.map((item) => (
             <ProductCard
               key={item.id}

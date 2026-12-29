@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import storeData from './data/storeData.json';
+import { fetchCatalog } from './lib/api';
 import Header from './components/Header';
 import HeroAndCategories from './components/HeroAndCategories';
+import { BakeryPromises, HomeCollections, CelebrationCallout } from './components/HomeCollections';
 import ProductCard from './components/ProductCard';
 import ProductModal from './components/ProductModal';
 import CartDrawer from './components/CartDrawer';
@@ -26,7 +28,18 @@ function buildCartKey(entry) {
 }
 
 function StorefrontApp() {
-  const { outlet, categories, items, modifierGroups } = storeData;
+  const [catalogData, setCatalogData] = useState(storeData);
+  const { outlet, categories, items, modifierGroups, content = {} } = catalogData;
+  useEffect(() => {
+    let mounted = true;
+    const refresh = () => Promise.resolve(fetchCatalog()).then((data) => {
+      if (mounted && data?.outlet && Array.isArray(data.items)) setCatalogData(data);
+    }).catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => { mounted = false; clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, []);
   const auth = useAuth();
 
   const [activeCategory, setActiveCategory] = useState('all');
@@ -193,16 +206,17 @@ function StorefrontApp() {
     : filteredItems.slice(0, MENU_PREVIEW_COUNT);
 
   const bestSellerSpotlight = useMemo(
-    () => ['regular-cakes', 'pastries', 'jar-cakes', 'desserts', 'waffles']
+    () => content.featuredProductIds?.length ? content.featuredProductIds.map((id) => items.find((item) => item.id === id)).filter(Boolean) : ['regular-cakes', 'pastries', 'jar-cakes', 'desserts', 'waffles']
       .map((slug) => items.find((item) => item.categorySlugs?.includes(slug)))
       .filter(Boolean),
-    [items]
+    [items, content.featuredProductIds]
   );
 
   return (
-    <div className="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+    <div className="mfc-storefront bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
       <Header
         outlet={outlet}
+        content={content}
         categories={categories}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
@@ -222,7 +236,8 @@ function StorefrontApp() {
         totalUniqueItems={items.length}
       />
 
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-page-margin py-6 sm:py-gutter-xl flex flex-col gap-8 sm:gap-section">
+      {outlet.acceptingOrders === false && <div className="bakery-store-notice" role="status">The bakery is not accepting new orders right now. You’re welcome to browse the menu.</div>}
+      <main className="bakery-main">
         {searchPageOpen ? (
           <SearchResults
             query={searchInput}
@@ -244,51 +259,38 @@ function StorefrontApp() {
           <>
         <HeroAndCategories
           outlet={outlet}
+          content={content}
           onSelectCategory={setActiveCategory}
         />
 
+        <BakeryPromises outlet={outlet} />
+        {activeCategory === 'all' && !searchQuery.trim() && content.showCollections !== false && <HomeCollections categories={categories} content={content} onSelectCategory={setActiveCategory} />}
+
         {/* Best seller collage (shown on default view) */}
-        {activeCategory === 'all' && !searchQuery.trim() && (
+        {activeCategory === 'all' && !searchQuery.trim() && content.showBestsellers !== false && bestSellerSpotlight.length > 0 && (
           <section
             aria-labelledby="bestsellers-heading"
-            className="bg-light-surface-container-low rounded-lg p-5 sm:p-gutter-lg border border-light-outline-variant/50 flex flex-col gap-gutter-md"
+            className="bakery-bestsellers"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-                  CUSTOMER FAVOURITES
-                </span>
-                <h2 id="bestsellers-heading" className="font-headline text-headline-md text-light-on-surface">
-                  Best sellers
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveCategory('all');
-                  const el = document.getElementById('menu-catalog');
-                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="font-label text-label-md text-light-secondary hover:underline"
-              >
-                Explore the menu →
-              </button>
+            <div className="bakery-bestseller-heading">
+              <div><p className="bakery-eyebrow">LOVED BY OUR CUSTOMERS</p><h2 id="bestsellers-heading">{content.bestsellerTitle || <>A few sweet <em>favourites.</em></>}</h2><p>The cakes and desserts you keep coming back for.</p></div>
+              <button type="button" className="bakery-text-link" onClick={() => { setActiveCategory('all'); document.getElementById('menu-catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>Explore the menu <span aria-hidden="true">→</span></button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 auto-rows-[132px] sm:auto-rows-[155px] gap-2.5 sm:gap-3">
+            <div className="bakery-spotlight-grid">
               {bestSellerSpotlight.map((item, index) => (
                 <button
                   key={`bestseller_${item.id}`}
                   type="button"
                   onClick={() => setSelectedItem(item)}
                   aria-label={`View ${item.name}`}
-                  className={`group relative overflow-hidden rounded-lg text-left bg-light-surface-container-high shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary ${index === 0 ? 'col-span-2 row-span-2 lg:col-span-6' : 'col-span-1 row-span-1 lg:col-span-3'}`}
+                  className={`bakery-spotlight group ${index === 0 ? 'bakery-spotlight-main' : ''}`}
                 >
                   <img src={item.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full bg-light-primary-container px-2.5 py-1 font-label text-[10px] sm:text-label-sm text-light-on-primary-container shadow-sm">
+                  <span className="bakery-spotlight-tag">
                     {index === 0 ? 'BESTSELLER' : 'CUSTOMER FAVOURITE'}
                   </span>
-                  <span className="absolute inset-x-3 bottom-3 text-white">
+                  <span className="bakery-spotlight-copy">
                     <span className="block font-headline text-title-sm sm:text-title-lg leading-tight line-clamp-2">{item.name}</span>
                     <span className="mt-1 block font-label text-label-sm sm:text-label-md">
                       {item.minPrice && item.maxPrice && item.minPrice !== item.maxPrice
@@ -303,11 +305,12 @@ function StorefrontApp() {
         )}
 
         {/* Full Menu Catalog */}
-        <section id="menu-catalog" className="scroll-mt-36 flex flex-col gap-gutter-md">
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-light-outline-variant/60">
+        <section id="menu-catalog" className="bakery-catalog">
+          <div className="bakery-catalog-heading">
             <div>
+              <p className="bakery-eyebrow">THE MYSTIC FALLS MENU</p>
               <h2 className="font-headline text-headline-lg text-light-on-surface">
-                {activeCategoryObj ? activeCategoryObj.name : 'All Menu Items'}
+                {activeCategoryObj ? activeCategoryObj.name : content.menuTitle || 'Baked with love. Picked by you.'}
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant mt-0.5">
                 Showing <strong>{filteredItems.length}</strong>{' '}
@@ -370,7 +373,7 @@ function StorefrontApp() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter-md items-stretch">
+            <div className="bakery-product-grid">
               {visibleMenuItems.map((item) => (
                 <ProductCard
                   key={item.id}
@@ -397,7 +400,7 @@ function StorefrontApp() {
                   setShowAllItems(true);
                 }
               }}
-              className="mx-auto inline-flex items-center gap-2 rounded-full bg-light-primary-container px-6 py-2.5 font-label text-label-md text-light-on-primary-container shadow-sm transition-shadow hover:shadow-md"
+              className="bakery-load-more"
             >
               {showAllItems ? 'Show less' : `Show more (${filteredItems.length - MENU_PREVIEW_COUNT} more)`}
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -406,6 +409,7 @@ function StorefrontApp() {
             </button>
           )}
         </section>
+        {content.showCallout !== false && <CelebrationCallout outlet={outlet} content={content} onSelectCategory={setActiveCategory} />}
           </>
         )}
       </main>
@@ -414,7 +418,7 @@ function StorefrontApp() {
 
       {/* Mobile Floating Cart Bar */}
       {cartCount > 0 && !cartOpen && !selectedItem && (
-        <div className="fixed bottom-4 left-4 right-4 z-30 md:hidden anim-step-in">
+        <div className="bakery-floating-cart fixed bottom-4 left-4 right-4 z-30 md:hidden anim-step-in">
           <button
             type="button"
             onClick={() => setCartOpen(true)}

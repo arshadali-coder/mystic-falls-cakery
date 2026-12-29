@@ -1,86 +1,47 @@
 import React from 'react';
+import { BakeryIcon, BakeryWordmark } from './BakeryBrand';
+import celebrationBanner from '../assets/celebration-banner.png';
+import './HeroAndCategories.css';
 
-export default function HeroAndCategories({ outlet, onSelectCategory }) {
+const specialties = [
+  { icon: 'cake', label: 'Designer Cakes' },
+  { icon: 'cupcake', label: 'Bento Cakes' },
+  { icon: 'waffle', label: 'Waffles' },
+  { icon: 'jar', label: 'Jar Cakes' },
+  { icon: 'dessert', label: 'Desserts' },
+  { icon: 'gift', label: 'Party Add-ons' },
+];
+
+export default function HeroAndCategories({ outlet, content = {}, onSelectCategory }) {
   const goToCategory = (slug) => {
     onSelectCategory(slug);
-    const el = document.getElementById('menu-catalog');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('menu-catalog')?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
   };
 
   return (
-    <>
-      {/* M3 Elevated Hero Campaign Card */}
-      <section
-        aria-label="Featured bakery storefront hero"
-        className="grid grid-cols-1 lg:grid-cols-12 bg-light-surface-container-lowest rounded-lg shadow-md overflow-hidden"
-      >
-        <div className="lg:col-span-6 p-6 sm:p-gutter-xl flex flex-col justify-center gap-gutter-md">
-          <div className="flex flex-wrap items-center gap-gutter-sm">
-            {/* Quick Trust Strip */}
-            <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
-              <span className="veg-mark" aria-hidden="true" />
-              100% Eggless / Veg
-            </span>
-          </div>
-
-          <h1 className="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
-            Celebration cakes &amp; warm desserts, baked fresh daily
-          </h1>
-
-          <p className="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
-            {outlet.tagline} Custom sizes, 9+ flavours, party add-ons, and doorstep delivery from{' '}
-            <strong className="text-light-on-surface">Shop 9, Shivam Plaza</strong>.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-gutter-md pt-2">
-            <button
-              type="button"
-              onClick={() => goToCategory('mfc-designer-cakes')}
-              className="inline-flex items-center justify-center gap-2 px-gutter-lg py-2.5 rounded-full bg-light-primary-container text-light-on-primary-container shadow-sm hover:shadow-md font-label text-label-lg transition-shadow duration-state-change"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                cake
-              </span>
-              Explore Designer Cakes
-            </button>
-            <button
-              type="button"
-              onClick={() => goToCategory('all')}
-              className="inline-flex items-center justify-center gap-2 px-gutter-lg py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg hover:shadow-sm transition-shadow duration-state-change"
-            >
-              Browse Full Menu
-            </button>
-          </div>
-
-        </div>
-
-        <div className="lg:col-span-6 bg-light-surface-container-low relative flex items-center justify-center overflow-hidden p-4 sm:p-gutter-md min-h-[260px]">
-          <img
-            src={outlet.heroImage}
-            alt="Mystic Falls Cakery handcrafted cakes and desserts showcase"
-            className="w-full h-full max-h-[410px] object-cover rounded-md shadow-sm"
-          />
-          <div className="absolute bottom-7 left-7 right-7 sm:right-auto bg-light-surface-container-lowest/95 backdrop-blur-sm rounded-md px-4 py-2.5 shadow-md flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-light-primary-container flex items-center justify-center shrink-0 overflow-hidden">
-              <img
-                src="https://b.zmtcdn.com/data/dish_photos/6fa/d4a466024e6d2c050fd129e6d9fd66fa.png"
-                alt="Dish"
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="leading-tight">
-              <p className="font-title text-title-md text-light-on-surface">
-                94 Handcrafted Treats
-              </p>
-              <p className="font-body text-body-sm text-light-on-surface-variant">
-                Custom sizes, flavours, toppers &amp; hampers
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-    </>
+    <section className={`mfc-celebration ${content.heroMode === 'custom' ? 'mfc-celebration-custom' : ''}`} aria-labelledby="celebration-heading">
+      <img className="mfc-celebration-art" src={celebrationBanner} width="2172" height="724" alt="" aria-hidden="true" fetchPriority="high" />
+      <div className="mfc-celebration-copy">
+        <div className="mfc-celebration-brand" aria-hidden="true"><BakeryWordmark name={outlet.name} logoUrl={outlet.logoUrl} /></div>
+        <p className="mfc-celebration-veg"><span className="veg-mark" aria-hidden="true" />100% Eggless / Veg</p>
+        <h1 id="celebration-heading">{content.heroTitle || 'Celebration Cakes & Warm'} <em>{content.heroAccent || 'Desserts, Baked Fresh Daily'}</em></h1>
+        <p className="mfc-celebration-description">{content.heroDescription || <>{outlet.tagline} Custom sizes, flavours and doorstep delivery from <strong>{outlet.address}.</strong></>}</p>
+        <ul className="mfc-celebration-specialties" aria-label="Bakery specialties">
+          {specialties.map(({ icon, label }) => <li key={label}><BakeryIcon name={icon} /><span>{label}</span></li>)}
+        </ul>
+      </div>
+      <div className="mfc-celebration-actions">
+        <button type="button" className="mfc-celebration-designer" onClick={() => goToCategory('mfc-designer-cakes')}>
+          <BakeryIcon name="cake" /><span>Explore Designer Cakes</span>
+        </button>
+        <button type="button" className="mfc-celebration-menu" onClick={() => goToCategory('all')}>
+          <span>Browse Full Menu</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <div className="mfc-celebration-mobile-photo" style={content.heroMode === 'custom' ? { backgroundImage: `url("${(content.heroImage || outlet.heroImage).replaceAll('"', '%22')}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined} role="img" aria-label={content.heroMode === 'custom' ? `${outlet.name} featured cake` : 'Golden celebration cake with a handcrafted treats badge.'} />
+    </section>
   );
 }

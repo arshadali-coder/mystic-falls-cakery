@@ -45,6 +45,11 @@ function loadConfig(env = process.env) {
 
   return {
     port: parsePositiveInt(env.PORT, 5000),
+    host: env.HOST || '0.0.0.0',
+    dataDir: path.resolve(env.DATA_DIR || path.join(__dirname, '..', '.data')),
+    localAdminEnabled: env.LOCAL_ADMIN_ENABLED === 'true' && env.NODE_ENV !== 'production',
+    localAdminUsername: env.LOCAL_ADMIN_USERNAME || 'admin',
+    localAdminPasswordHash: env.LOCAL_ADMIN_PASSWORD_HASH || '',
     nodeEnv: env.NODE_ENV || 'development',
     isProduction: env.NODE_ENV === 'production',
     corsOrigins: corsOrigins.length > 0 ? corsOrigins : ['http://localhost:3000', 'http://localhost:3001'],

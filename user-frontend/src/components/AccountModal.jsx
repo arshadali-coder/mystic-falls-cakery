@@ -101,7 +101,7 @@ export default function AccountModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs p-0 sm:p-4 anim-fade-in"
+      className="bakery-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs p-0 sm:p-4 anim-fade-in"
       onClick={onClose}
     >
       <div
@@ -109,10 +109,10 @@ export default function AccountModal({
         aria-modal="true"
         aria-label="Account"
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-[500px] max-h-[88vh] rounded-t-lg sm:rounded-lg bg-light-surface shadow-2xl flex flex-col overflow-hidden anim-slide-up"
+        className="bakery-account-modal bakery-dialog w-full sm:max-w-[500px] max-h-[88vh] rounded-t-lg sm:rounded-lg bg-light-surface shadow-2xl flex flex-col overflow-hidden anim-slide-up"
       >
         {/* Header */}
-        <div className="px-5 py-4 bg-light-surface-container border-b border-light-outline-variant/60 flex items-center justify-between">
+        <div className="bakery-dialog-heading px-5 py-4 bg-light-surface-container border-b border-light-outline-variant/60 flex items-center justify-between">
           <h2 className="font-headline text-headline-sm text-light-on-surface">
             {user ? 'Your Account' : 'Sign in'}
           </h2>
@@ -159,10 +159,7 @@ export default function AccountModal({
 
               {!isConfigured && (
                 <div className="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 px-3.5 py-2.5 text-left text-body-sm text-light-on-surface-variant">
-                  <strong>Setup required:</strong> Configure{' '}
-                  <code className="font-mono text-mono-sm">REACT_APP_SUPABASE_URL</code> and{' '}
-                  <code className="font-mono text-mono-sm">REACT_APP_SUPABASE_ANON_KEY</code> with
-                  Google OAuth enabled in Supabase to activate sign-in.
+                  Google sign-in is currently unavailable. You can continue browsing and use guest checkout.
                 </div>
               )}
 

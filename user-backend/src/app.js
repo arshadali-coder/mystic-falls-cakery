@@ -1,4 +1,9 @@
 const crypto = require('crypto');
+const path = require('path');
+const { createSiteStore } = require('./admin/siteStore');
+const { createLocalAdminAuth } = require('./admin/localAuth');
+const { createLocalOrderStore } = require('./admin/localOrderStore');
+const { installAdminRoutes } = require('./admin/routes');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -41,10 +46,13 @@ function formatZodError(error) {
 
 function createApp(overrides = {}) {
   const config = overrides.config || loadConfig();
-  const catalog = overrides.catalog || loadCatalog();
+  let catalog = overrides.catalog || loadCatalog();
+  const siteStore = overrides.siteStore !== undefined ? overrides.siteStore : config.nodeEnv === 'test' ? null : createSiteStore({ file: path.join(config.dataDir, 'storefront.json'), seed: catalog, config });
+  if (siteStore) catalog = siteStore.getCatalog();
+  const localAuth = createLocalAdminAuth(config);
   const orderStore = overrides.orderStore !== undefined
     ? overrides.orderStore
-    : createSupabaseOrderStore(config);
+    : (createSupabaseOrderStore(config) || (localAuth.enabled ? createLocalOrderStore(path.join(config.dataDir, 'orders.json')) : null));
   const razorpayClient = overrides.razorpayClient !== undefined
     ? overrides.razorpayClient
     : createRazorpayClient(config);
@@ -52,7 +60,13 @@ function createApp(overrides = {}) {
     ? overrides.authService
     : createAuthService(config);
 
-  const { optionalAuth, requireAuth, requireAdmin } = createAuthMiddleware({ authService, config });
+  const { optionalAuth, requireAuth, requireAdmin: requireCloudAdmin } = createAuthMiddleware({ authService, config });
+  const requireAdmin = (req, res, next) => {
+    const localUser = localAuth.resolve(req);
+    if (localUser) { req.user = localUser; return next(); }
+    if (/^Bearer\s+local_/i.test(req.headers.authorization || '')) return res.status(401).json({ error: 'Your local admin session has expired. Please sign in again.', code: 'INVALID_TOKEN' });
+    return requireCloudAdmin(req, res, next);
+  };
 
   const app = express();
   app.set('trust proxy', 1);
@@ -72,7 +86,7 @@ function createApp(overrides = {}) {
         return callback(err);
       },
       credentials: true,
-      methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'x-razorpay-signature', 'x-razorpay-event-id'],
     })
   );
@@ -219,8 +233,12 @@ function createApp(overrides = {}) {
   );
 
   // JSON parsing for all non-webhook endpoints
-  app.use(express.json({ limit: '100kb' }));
+  app.use('/api/admin/media', requireAdmin, express.json({ limit: '6mb' }));
+  app.use(express.json({ limit: '1mb' }));
   app.use('/api', apiLimiter);
+  app.use('/api', (_req, _res, next) => { if (siteStore) catalog = siteStore.getCatalog(); next(); });
+  if (config.dataDir) app.use('/uploads', express.static(path.join(config.dataDir, 'uploads'), { dotfiles: 'deny', maxAge: '1d', setHeaders: (res) => { res.set('Cross-Origin-Resource-Policy', 'cross-origin'); res.set('X-Content-Type-Options', 'nosniff'); } }));
+  installAdminRoutes(app, { config, siteStore, orderStore, requireAdmin, localAuth, loginLimiter: makeLimiter(15 * 60 * 1000, 10, 'Too many sign-in attempts. Try again in 15 minutes.') });
 
   // Health & readiness endpoint (does not leak secrets)
   app.get('/api/health', (req, res) => {
@@ -243,12 +261,15 @@ function createApp(overrides = {}) {
     res.json({
       outlet: {
         ...catalog.outlet,
-        deliveryFeeInr: config.deliveryFeeInr,
-        freeDeliveryThresholdInr: config.freeDeliveryThresholdInr,
+        onlinePayments: catalog.outlet.onlinePayments !== false && Boolean(razorpayClient),
+        deliveryFeeInr: catalog.outlet.deliveryFeeInr ?? config.deliveryFeeInr,
+        freeDeliveryThresholdInr: catalog.outlet.freeDeliveryThresholdInr ?? config.freeDeliveryThresholdInr,
       },
-      categories: catalog.categories,
-      items: catalog.items,
+      categories: catalog.categories.filter((category) => !category.state || category.state === 'available'),
+      items: catalog.items.filter((item) => (!item.state || item.state === 'available') && item.categorySlugs.some((slug) => catalog.categories.some((category) => category.slug === slug && (!category.state || category.state === 'available')))),
       modifierGroups: catalog.modifierGroups,
+      content: catalog.content,
+      revision: siteStore?.get().revision || 0,
     });
   });
 
@@ -272,11 +293,13 @@ function createApp(overrides = {}) {
       }
 
       const { customer, paymentMethod, items } = parsed.data;
+      if (catalog.outlet.acceptingOrders === false) return res.status(409).json({ error: 'The bakery is not accepting orders right now.', code: 'STORE_CLOSED' });
+      if ((paymentMethod === 'cod' && catalog.outlet.codEnabled === false) || (paymentMethod === 'online' && catalog.outlet.onlinePayments === false)) return res.status(409).json({ error: 'This payment method is currently unavailable.', code: 'PAYMENT_METHOD_DISABLED' });
 
       // Authoritative server-side catalog validation & pricing
       const priced = calculateAndValidateOrder(items, catalog, {
-        deliveryFeeInr: config.deliveryFeeInr,
-        freeDeliveryThresholdInr: config.freeDeliveryThresholdInr,
+        deliveryFeeInr: catalog.outlet.deliveryFeeInr ?? config.deliveryFeeInr,
+        freeDeliveryThresholdInr: catalog.outlet.freeDeliveryThresholdInr ?? config.freeDeliveryThresholdInr,
       });
 
       const orderNumber = generateOrderNumber();

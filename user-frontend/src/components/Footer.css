@@ -1,0 +1,97 @@
+.mfc-footer { position: relative; isolation: isolate; margin-top: 80px; color: #2e241d; background: radial-gradient(ellipse at 35% 40%, #fff6ed, #fcebdd); }
+.mfc-footer-top-wave { position: absolute; height: 44px; top: -43px; color: #fcebdd; }
+.mfc-footer-top-wave path:first-child { fill: currentColor; }
+.mfc-footer-top-wave path:last-child { stroke: none; }
+.mfc-footer-content { position: relative; z-index: 1; max-width: 1530px; margin: 0 auto; padding: 50px 52px 92px; display: grid; grid-template-columns: 1.05fr 1.05fr 1fr; gap: 34px; }
+.mfc-footer-content > section { min-width: 0; position: relative; }
+.mfc-footer-content > section + section { border-left: 1px solid #e7cbb680; padding-left: 34px; }
+.mfc-footer-brand { display: flex; align-items: center; gap: 16px; margin: -8px 0 18px; }
+.mfc-footer-brand .mfc-brand-seal { width: 76px; height: 76px; background-size: 1151.66px 383.89px; background-position: -55.67px -50.37px; }
+.mfc-footer-brand .mfc-brand-name { font-size: clamp(22px, 2.15vw, 32px); }
+.mfc-footer-brand .mfc-brand-copy { padding-left: 14px; }
+.mfc-footer-brand .mfc-brand-tagline { font-size: 8px; letter-spacing: 1.3px; }
+.mfc-footer-about p { font-size: 15px; line-height: 1.8; margin-bottom: 19px; }
+.mfc-footer-rating { display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(#087e20, #006616); color: #fff; font-size: 13px; font-weight: 600; border-radius: 30px; padding: 7px 15px; box-shadow: 0 3px 5px #67451e13; }
+.mfc-footer-rating > span { font-size: 20px; line-height: 1; }
+.mfc-footer-rating:hover { background: #075c16; }
+.mfc-footer h2 { position: relative; display: flex; align-items: center; gap: 12px; color: #760f29; font-size: clamp(21px, 2vw, 28px); font-weight: 700; line-height: 1.2; margin: 0 0 31px; letter-spacing: -.8px; }
+.mfc-footer h2 > span:last-child::after { content: ''; display: block; width: 77px; height: 3px; background: #d5a03b; margin-top: 12px; }
+.mfc-footer-heading-icon { width: 39px; height: 39px; border-radius: 11px; display: grid; place-items: center; background: #750e27; color: #fff8ed; flex: none; align-self: flex-start; }
+.mfc-footer-heading-icon svg { width: 26px; height: 26px; }
+.mfc-footer-detail { display: flex; align-items: flex-start; gap: 15px; font-size: 15px; line-height: 1.5; margin-bottom: 21px; }
+.mfc-footer-detail > svg { color: #76102a; width: 27px; height: 27px; flex: none; margin: 1px 3px 0; }
+.mfc-footer-detail address { font-style: normal; }
+.mfc-footer-detail strong { display: block; font-size: 16px; color: #211b17; font-weight: 700; }
+.mfc-footer-detail strong + span { display: block; }
+.mfc-footer-phone { align-items: center; margin-top: 25px; margin-bottom: 28px; }
+.mfc-footer-phone a { font-size: 18px; font-weight: 700; }
+.mfc-footer-phone a:hover { color: #7c0e27; }
+.mfc-footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.mfc-footer-links a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 15px; border: 1px solid #fff; border-radius: 30px; font-size: 13px; font-weight: 700; background: linear-gradient(#fff, #fff9f3); box-shadow: 0 4px 7px #63381e1c; transition: transform .18s; }
+.mfc-footer-links a:hover { transform: translateY(-2px); }
+.mfc-map-pin { color: #27864b; width: 22px; height: 22px; }
+.mfc-zomato-mark { font-size: 17px; font-weight: 800; font-style: italic; color: #ed3347; letter-spacing: -.8px; }
+.mfc-footer .mfc-nearby { margin-top: 24px; margin-bottom: 0; }
+.mfc-footer-doodle { position: absolute; top: -10px; right: -10px; width: 78px; height: 78px; color: #e5b382; opacity: .25; z-index: -1; stroke-width: 1; transform: rotate(12deg); }
+.mfc-footer-cake, .mfc-footer-cupcake { position: absolute; bottom: 90px; pointer-events: none; background-image: url('../assets/bakery-footer-reference.png'); background-repeat: no-repeat; background-size: 1303.2px 434.4px; z-index: 0; }
+.mfc-footer-cake { left: 0; width: 137px; height: 141px; background-position: left -227px; clip-path: polygon(0 0, 24% 0, 40% 20%, 58% 34%, 63% 55%, 100% 76%, 100% 100%, 0 100%); mask-image: linear-gradient(to right, #000 75%, transparent); }
+.mfc-footer-cupcake { right: 0; width: 110px; height: 168px; background-position: right -198px; clip-path: polygon(48% 0, 100% 0, 100% 100%, 0 100%, 0 75%, 20% 70%, 30% 45%); mask-image: linear-gradient(to left, #000 75%, transparent); }
+.mfc-footer-bottom { position: relative; background: linear-gradient(105deg, #700d25, #570b1e); color: #fff9f0; }
+.mfc-footer-bottom-wave { position: absolute; left: 0; top: -31px; height: 34px; color: #700d25; }
+.mfc-footer-bottom-wave path:last-child { stroke-width: 5px; stroke: #efc773; }
+.mfc-footer-bottom-inner { max-width: 1530px; min-height: 92px; margin: 0 auto; padding: 20px 52px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.mfc-footer-bottom p { font-size: 13px; line-height: 1.6; }
+.mfc-footer-social { display: flex; align-items: center; gap: 14px; flex: none; padding-left: 35px; border-left: 1px solid #ffffff20; }
+.mfc-footer-social > span:first-child { font-size: 15px; margin-right: 8px; }
+.mfc-footer-social a, .mfc-social-icon { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #fff7e9; border-radius: 50%; }
+.mfc-footer-social svg { width: 21px; height: 21px; }
+.mfc-footer-social a:hover { color: #ffdd6a; border-color: #ffdd6a; }
+.mfc-footer a:focus-visible { outline: 2px solid #d4a14c; outline-offset: 4px; }
+@media (max-width: 1200px) {
+  .mfc-footer-content { gap: 25px; padding-left: 30px; padding-right: 30px; }
+  .mfc-footer-content > section + section { padding-left: 25px; }
+  .mfc-footer-brand { gap: 10px; }
+  .mfc-footer-brand .mfc-brand-seal { width: 55px; height: 55px; background-size: 833.44px 277.81px; background-position: -40.29px -36.45px; }
+  .mfc-footer-brand .mfc-brand-name { font-size: 24px; white-space: normal; }
+  .mfc-footer-brand .mfc-brand-tagline { font-size: 6px; letter-spacing: .8px; }
+  .mfc-footer-brand .mfc-brand-tagline > span { display: none; }
+  .mfc-footer-about p, .mfc-footer-detail { font-size: 13px; }
+  .mfc-footer h2 { font-size: 22px; }
+  .mfc-footer-rating { font-size: 11px; }
+  .mfc-footer-links a { padding: 8px 12px; font-size: 11px; }
+  .mfc-footer-bottom-inner { padding-left: 30px; padding-right: 30px; }
+}
+@media (max-width: 950px) {
+  .mfc-footer-content { grid-template-columns: 1fr 1fr; row-gap: 35px; }
+  .mfc-footer-about { grid-column: 1 / -1; padding-bottom: 25px; border-bottom: 1px solid #e7cbb680; }
+  .mfc-footer-about p { max-width: 560px; }
+  .mfc-footer-brand .mfc-brand-name { white-space: nowrap; font-size: 30px; }
+  .mfc-footer-brand .mfc-brand-tagline { font-size: 8px; letter-spacing: 1.5px; }
+  .mfc-footer-content > .mfc-footer-contact { border-left: 0; padding-left: 0; }
+  .mfc-footer-bottom-inner { flex-direction: column; gap: 15px; text-align: center; }
+  .mfc-footer-social { border: 0; padding: 0; }
+  .mfc-footer-cake, .mfc-footer-cupcake { bottom: 130px; opacity: .6; }
+}
+@media (max-width: 600px) {
+  .mfc-footer { margin-top: 55px; }
+  .mfc-footer-content { grid-template-columns: 1fr; padding: 30px 24px 75px; gap: 30px; }
+  .mfc-footer-content > section + section { padding-left: 0; border-left: 0; }
+  .mfc-footer-about { grid-column: auto; }
+  .mfc-footer-brand .mfc-brand-name { font-size: 26px; }
+  .mfc-footer-brand .mfc-brand-tagline { font-size: 7px; letter-spacing: 1px; }
+  .mfc-footer-brand .mfc-brand-copy { padding-left: 11px; }
+  .mfc-footer-about p, .mfc-footer-detail { font-size: 14px; }
+  .mfc-footer h2 { font-size: 24px; margin-bottom: 24px; }
+  .mfc-footer-detail { gap: 12px; margin-bottom: 18px; }
+  .mfc-footer-links a { min-height: 44px; font-size: 12px; padding: 10px 16px; }
+  .mfc-footer-rating { font-size: 12px; }
+  .mfc-footer-contact { padding-bottom: 29px; border-bottom: 1px solid #e7cbb680; }
+  .mfc-footer-cake { display: none; }
+  .mfc-footer-cupcake { bottom: 137px; opacity: .4; }
+  .mfc-footer-bottom-inner { padding: 19px 24px 25px; }
+  .mfc-footer-bottom p { font-size: 11px; }
+  .mfc-footer-social { gap: 12px; }
+  .mfc-footer-social > span:first-child { font-size: 13px; }
+  .mfc-footer-top-wave { height: 35px; top: -32px; }
+}
+@media (max-width: 360px) { .mfc-footer-brand .mfc-brand-name { font-size: 22px; } .mfc-footer-brand .mfc-brand-tagline { font-size: 6px; } }

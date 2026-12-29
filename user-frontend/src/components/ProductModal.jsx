@@ -134,7 +134,7 @@ export default function ProductModal({ item, modifierGroups, onClose, onAddToCar
                   onClick={() => handleSelectVariant(g.id, opt)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-md border text-left transition-all duration-state-change ${
                     active
-                      ? 'bg-light-primary-container/30 border-light-primary text-light-on-surface shadow-sm'
+                      ? 'bg-light-secondary-container border-light-primary text-light-on-surface shadow-sm'
                       : 'bg-light-surface-container-lowest border-light-outline-variant/70 text-light-on-surface-variant hover:bg-light-surface-container-low'
                   }`}
                 >
@@ -217,7 +217,7 @@ export default function ProductModal({ item, modifierGroups, onClose, onAddToCar
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4 ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
+      className={`bakery-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4 ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
       onClick={onClose}
     >
       <div
@@ -225,7 +225,7 @@ export default function ProductModal({ item, modifierGroups, onClose, onAddToCar
         aria-modal="true"
         aria-label={item.name}
         onClick={(e) => e.stopPropagation()}
-        className={`relative bg-light-surface w-full sm:max-w-[680px] max-h-[92vh] rounded-t-lg sm:rounded-lg shadow-2xl flex flex-col overflow-hidden ${isClosing ? 'anim-slide-up-out' : 'anim-slide-up'}`}
+        className={`bakery-product-modal bakery-dialog relative bg-light-surface w-full sm:max-w-[680px] max-h-[92vh] rounded-t-lg sm:rounded-lg shadow-2xl flex flex-col overflow-hidden ${isClosing ? 'anim-slide-up-out' : 'anim-slide-up'}`}
       >
         {/* Close Button */}
         <button
@@ -241,7 +241,7 @@ export default function ProductModal({ item, modifierGroups, onClose, onAddToCar
         <div className="overflow-y-auto flex-1">
           {/* Header Image */}
           <div className="relative h-56 sm:h-64 bg-light-surface-container-low overflow-hidden">
-            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+            <img src={item.image || undefined} alt={item.name} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2">
               {item.isVeg && (
@@ -333,7 +333,7 @@ export default function ProductModal({ item, modifierGroups, onClose, onAddToCar
                                   onClick={() => toggleModifier(mg, opt.id)}
                                   className={`flex items-center justify-between px-3 py-2 rounded-sm text-left text-body-sm transition-colors ${
                                     checked
-                                      ? 'bg-light-primary-container/35 text-light-on-surface font-medium'
+                                      ? 'bg-light-secondary-container text-light-on-surface font-medium'
                                       : 'hover:bg-light-surface-container-low text-light-on-surface-variant'
                                   }`}
                                 >

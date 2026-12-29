@@ -39,8 +39,15 @@ export default function CartDrawer({
     phone: '',
     email: currentUser?.email || '',
     address: '',
-    payment: 'online',
+    payment: outlet.onlinePayments === false ? 'cod' : 'online',
   });
+  useEffect(() => {
+    setCustomer((prev) => {
+      if (prev.payment === 'online' && outlet.onlinePayments === false && outlet.codEnabled !== false) return { ...prev, payment: 'cod' };
+      if (prev.payment === 'cod' && outlet.codEnabled === false && outlet.onlinePayments !== false) return { ...prev, payment: 'online' };
+      return prev;
+    });
+  }, [outlet.onlinePayments, outlet.codEnabled]);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
@@ -73,7 +80,8 @@ export default function CartDrawer({
   const subtotal = cart.reduce((sum, entry) => sum + entry.unitPrice * entry.qty, 0);
   const meetsMin = subtotal >= outlet.minOrderAmount;
   const remaining = Math.max(0, outlet.minOrderAmount - subtotal);
-  const deliveryFee = subtotal === 0 ? 0 : subtotal >= 499 ? 0 : 39;
+  const deliveryThreshold = outlet.freeDeliveryThresholdInr ?? 499;
+  const deliveryFee = subtotal === 0 ? 0 : subtotal >= deliveryThreshold ? 0 : (outlet.deliveryFeeInr ?? 39);
   const grandTotal = subtotal + deliveryFee;
 
   const handlePlaceOrder = async (e) => {
@@ -188,7 +196,7 @@ export default function CartDrawer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
+      className={`bakery-overlay fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs ${isClosing ? 'anim-fade-out' : 'anim-fade-in'}`}
       onClick={() => {
         if (!submitting) onClose();
       }}
@@ -198,10 +206,10 @@ export default function CartDrawer({
         aria-modal="true"
         aria-label="Shopping cart"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-[440px] bg-light-surface h-full shadow-2xl flex flex-col ${isClosing ? 'anim-slide-right-out' : 'anim-slide-right'}`}
+        className={`bakery-cart-drawer bakery-dialog w-full max-w-[440px] bg-light-surface h-full shadow-2xl flex flex-col ${isClosing ? 'anim-slide-right-out' : 'anim-slide-right'}`}
       >
         {/* Header */}
-        <div className="px-5 py-4 bg-light-surface-container border-b border-light-outline-variant/60 flex items-center justify-between">
+        <div className="bakery-dialog-heading px-5 py-4 bg-light-surface-container border-b border-light-outline-variant/60 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             {step === 'checkout' && !submitting && (
               <button
@@ -236,6 +244,8 @@ export default function CartDrawer({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5">
           <div key={step} className="anim-step-in">
+          {outlet.acceptingOrders === false && <p role="status" className="bakery-store-notice">Ordering is currently paused.</p>}
+          {outlet.codEnabled === false && outlet.onlinePayments === false && <p role="status" className="bakery-store-notice">No payment methods are currently available.</p>}
           {step === 'success' && confirmedOrder ? (
             <div className="py-10 flex flex-col items-center text-center gap-4">
               <div className="w-16 h-16 rounded-full bg-success text-on-success flex items-center justify-center shadow-md">
@@ -318,11 +328,11 @@ export default function CartDrawer({
                     local_shipping
                   </span>
                   <span>
-                    {subtotal >= 499 ? (
+                    {subtotal >= deliveryThreshold ? (
                       <strong className="text-success">Free delivery unlocked!</strong>
                     ) : (
                       <>
-                        Add <strong>₹{499 - subtotal}</strong> more for <strong>free delivery</strong>.
+                        Add <strong>₹{deliveryThreshold - subtotal}</strong> more for <strong>free delivery</strong>.
                       </>
                     )}
                   </span>
@@ -337,7 +347,7 @@ export default function CartDrawer({
                     className={`flex gap-3 p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant/50 shadow-xs transition-all duration-200 ${removingKeys.includes(entry.key) ? 'opacity-0 -translate-x-3 scale-95' : 'opacity-100 translate-x-0 scale-100'}`}
                   >
                     <img
-                      src={entry.image}
+                      src={entry.image || undefined}
                       alt={entry.name}
                       className="w-16 h-16 rounded-sm object-cover shrink-0 bg-light-surface-container-low"
                     />
@@ -502,7 +512,7 @@ export default function CartDrawer({
                   {[
                     { id: 'online', label: 'Online / UPI', icon: 'qr_code_2' },
                     { id: 'cod', label: 'Cash on Delivery', icon: 'payments' },
-                  ].map((pm) => (
+                  ].filter((pm) => pm.id === 'online' ? outlet.onlinePayments !== false : outlet.codEnabled !== false).map((pm) => (
                     <button
                       key={pm.id}
                       type="button"
@@ -510,7 +520,7 @@ export default function CartDrawer({
                       onClick={() => setCustomer((c) => ({ ...c, payment: pm.id }))}
                       className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-md border font-label text-label-md transition-all ${
                         customer.payment === pm.id
-                          ? 'bg-light-primary-container/35 border-light-primary text-light-on-surface'
+                          ? 'bg-light-secondary-container border-light-primary text-light-on-surface'
                           : 'bg-light-surface-container-lowest border-light-outline-variant text-light-on-surface-variant'
                       }`}
                     >
@@ -521,7 +531,7 @@ export default function CartDrawer({
                 </div>
               </div>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Final totals are securely recalculated on the server before your order is confirmed.
+                You’ll see your final total before confirming your order.
               </p>
             </form>
           )}
@@ -555,7 +565,7 @@ export default function CartDrawer({
             {step === 'cart' ? (
               <button
                 type="button"
-                disabled={!meetsMin}
+                disabled={!meetsMin || outlet.acceptingOrders === false || (outlet.codEnabled === false && outlet.onlinePayments === false)}
                 onClick={() => {
                   setCheckoutError('');
                   setStep('checkout');

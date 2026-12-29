@@ -78,3 +78,15 @@ export function fetchMyOrders(accessToken) {
 }
 
 export { API_BASE_URL };
+
+export async function fetchCatalog() {
+  const data = await apiRequest('/api/catalog');
+  const imageUrl = (url) => typeof url === 'string' && url.startsWith('/uploads/') ? `${API_BASE_URL}${url}` : url;
+  return {
+    ...data,
+    outlet: { ...data.outlet, logoUrl: imageUrl(data.outlet.logoUrl), heroImage: imageUrl(data.outlet.heroImage) },
+    content: data.content ? { ...data.content, heroImage: imageUrl(data.content.heroImage) } : {},
+    items: data.items.map((item) => ({ ...item, image: imageUrl(item.image) })),
+    categories: data.categories.map((category) => ({ ...category, image: imageUrl(category.image) })),
+  };
+}
