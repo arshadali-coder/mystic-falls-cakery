@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="%PUBLIC_URL%/logo.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <meta name="theme-color" content="#FACC15" />
+    <meta
+      name="description"
+      content="Mystic Falls Cakery — Handcrafted 100% veg cakes, designer bento cakes, waffles, jar cakes & desserts delivered fresh in Delta 1, Greater Noida."
+    />
+    <title>Mystic Falls Cakery — Handcrafted Cakes &amp; Desserts · Greater Noida</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'accent': '#FACC15',
+              'on-accent': '#1F1B11',
+              'success': '#15803D',
+              'on-success': '#FFFFFF',
+              'warning': '#B45309',
+              'on-warning': '#FFFFFF',
+              'light-primary': '#735C00',
+              'light-on-primary': '#FFFFFF',
+              'light-primary-container': '#FACC15',
+              'light-on-primary-container': '#1F1B11',
+              'light-secondary': '#1D4ED8',
+              'light-on-secondary': '#FFFFFF',
+              'light-secondary-container': '#DCE1FF',
+              'light-on-secondary-container': '#001551',
+              'light-tertiary': '#006876',
+              'light-on-tertiary': '#FFFFFF',
+              'light-tertiary-container': '#33E4FF',
+              'light-on-tertiary-container': '#006270',
+              'light-error': '#BA1A1A',
+              'light-on-error': '#FFFFFF',
+              'light-error-container': '#FFDAD6',
+              'light-on-error-container': '#93000A',
+              'light-background': '#FFF8F0',
+              'light-on-background': '#1F1B11',
+              'light-surface': '#FFF8F0',
+              'light-surface-dim': '#E2D9C8',
+              'light-surface-bright': '#FFF8F0',
+              'light-surface-container-lowest': '#FFFFFF',
+              'light-surface-container-low': '#FCF3E1',
+              'light-surface-container': '#F6EDDB',
+              'light-surface-container-high': '#F0E7D6',
+              'light-surface-container-highest': '#EBE2D0',
+              'light-on-surface': '#1F1B11',
+              'light-surface-variant': '#EEE1C6',
+              'light-on-surface-variant': '#4D4632',
+              'light-outline': '#7F7660',
+              'light-outline-variant': '#D1C6AB',
+              'light-inverse-surface': '#353024',
+              'light-inverse-on-surface': '#F9F0DE',
+              'light-inverse-primary': '#EEC200',
+            },
+            borderRadius: {
+              'xs': '4px',
+              'sm': '8px',
+              'DEFAULT': '12px',
+              'md': '16px',
+              'lg': '20px',
+              'full': '9999px',
+            },
+            spacing: {
+              'gutter-xs': '4px',
+              'gutter-sm': '8px',
+              'gutter-md': '16px',
+              'gutter-lg': '24px',
+              'gutter-xl': '32px',
+              'section': '40px',
+              'page-margin': '24px',
+            },
+            fontFamily: {
+              'display': ['"Sora"', 'sans-serif'],
+              'headline': ['"Sora"', 'sans-serif'],
+              'title': ['"Instrument Sans"', 'sans-serif'],
+              'body': ['"Instrument Sans"', 'sans-serif'],
+              'label': ['"Instrument Sans"', 'sans-serif'],
+              'mono': ['"Source Code Pro"', 'monospace'],
+            },
+            fontSize: {
+              'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '700' }],
+              'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+              'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+              'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+              'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+              'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+              'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+              'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+              'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+              'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+              'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+              'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+              'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+              'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+            },
+            transitionDuration: {
+              'state-change': '100ms',
+              'surface-enter': '200ms',
+              'surface-exit': '150ms',
+            },
+            transitionTimingFunction: {
+              'state-change': 'ease-out',
+              'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+              'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  </head>
+  <body class="bg-light-surface text-light-on-surface font-body">
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
