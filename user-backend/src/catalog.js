@@ -18,15 +18,14 @@ class PricingError extends Error {
 let cachedCatalog = null;
 
 function loadCatalog(catalogPath = DEFAULT_CATALOG_PATH) {
-  if (catalogPath === DEFAULT_CATALOG_PATH && cachedCatalog) {
+  if (catalogPath === DEFAULT_CATALOG_PATH) {
+    if (!cachedCatalog) {
+      cachedCatalog = require('../catalog.json');
+    }
     return cachedCatalog;
   }
   const raw = fs.readFileSync(catalogPath, 'utf8');
-  const parsed = JSON.parse(raw);
-  if (catalogPath === DEFAULT_CATALOG_PATH) {
-    cachedCatalog = parsed;
-  }
-  return parsed;
+  return JSON.parse(raw);
 }
 
 function roundCurrency(value) {
